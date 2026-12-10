@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>择物 · AI 硬件选品助手</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="head-in">
+    <span class="logo">择<em>物</em></span>
+    <span class="tagline">先说清，再推荐；每条理由都查得到</span>
+    <span class="head-actions">
+      <button class="ghost-btn" id="btn-demo" type="button" title="自动跑四条示例并评测">演示</button>
+      <button class="ghost-btn" id="btn-advanced" type="button" aria-expanded="false">高级</button>
+    </span>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="stream" id="chat-log" role="log" aria-live="polite"></div>
+  <div class="composer-wrap">
+    <div class="composer-box">
+      <textarea id="input" rows="1" placeholder="说说你要买什么、预算多少，例如：2000 以内通勤降噪耳机"></textarea>
+      <button class="send-btn" id="btn-send" type="button">发送</button>
+    </div>
+    <div class="composer-foot">
+      <span id="composer-tip">Enter 发送 · Shift+Enter 换行</span>
+      <span id="composer-count">0 字</span>
+    </div>
+  </div>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="高级面板">
+  <div class="drawer-head">
+    <span class="drawer-title">高级 <small>槽位 · 权重 · 评测</small></span>
+    <button class="ghost-btn" id="btn-drawer-close" type="button">收起</button>
+  </div>
+
+  <div class="drawer-body">
+
+    <section class="dpanel">
+      <div class="dpanel-head">
+        <h3>槽位</h3>
+        <button class="link-btn" id="btn-reset-slots" type="button">清空槽位</button>
+      </div>
+      <div class="slot-grid">
+        <div class="slot-row"><span class="slot-k">品类</span><span class="slot-v" id="slot-category"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row"><span class="slot-k">预算</span><span class="slot-v" id="slot-budget"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block"><span class="slot-k">硬约束</span><span class="slot-v slot-tags" id="slot-must"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block"><span class="slot-k">偏好</span><span class="slot-v slot-tags" id="slot-prefer"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block"><span class="slot-k">场景</span><span class="slot-v slot-tags" id="slot-context"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block" id="slot-exclude-row" hidden><span class="slot-k">排除</span><span class="slot-v slot-tags" id="slot-exclude"></span></div>
+      </div>
+      <p class="dnote" id="slot-note">槽位会跨轮累积，新说法覆盖旧值。</p>
+    </section>
+
+    <section class="dpanel">
+      <div class="dpanel-head">
+        <h3>策略权重 <span class="live-dot" id="strategy-live">实时生效</span></h3>
+        <button class="link-btn" id="btn-reset-weights" type="button">恢复默认</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>价格敏感度</span><b id="v-price">1.00</b></div>
+        <input type="range" id="sl-price" min="0.20" max="2.00" step="0.05" value="1.00" aria-label="价格敏感度">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>性能权重</span><b id="v-perf">1.00</b></div>
+        <input type="range" id="sl-perf" min="0.20" max="2.00" step="0.05" value="1.00" aria-label="性能权重">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>口碑权重</span><b id="v-rep">1.00</b></div>
+        <input type="range" id="sl-rep" min="0.20" max="2.00" step="0.05" value="1.00" aria-label="口碑权重">
+      </div>
+      <div class="weight-readout" id="weight-readout"><span>价格 ×1.00</span><span>性能 ×1.00</span><span>口碑 ×1.00</span></div>
+      <p class="dnote" id="strategy-note">默认权重见契约 §6.2：耳机 noise .30 / price .30；扫地机 suction .25 等</p>
+      <p class="dnote" id="weights-used">上次生效权重：—</p>
+    </section>
+
+    <section class="dpanel">
+      <div class="dpanel-head">
+        <h3>离线评测 <span class="dnote-inline" id="eval-count">— 条</span></h3>
+      </div>
+      <button class="primary-btn block" id="btn-eval" type="button">跑一遍评测（— 条）</button>
+      <p class="dnote" id="eval-note">用当前权重跑 app/cases.js 全量用例，红线不达标即红。</p>
+      <div class="eval-result" id="eval-result" hidden></div>
+    </section>
+
+    <section class="dpanel dmeta">
+      <div class="meta-line" id="meta-engine">引擎 —</div>
+      <div class="meta-line" id="meta-data">样本 —</div>
+      <div class="meta-line" id="meta-weights">权重 —</div>
+      <div class="meta-line meta-note">本地策略引擎 · 离线可跑 · 页面不发起任何网络请求</div>
+      <button class="link-btn danger" id="btn-clear" type="button">清空会话</button>
+    </section>
+
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="products-headphones.js"></script>
+<script src="products-robots.js"></script>
+<script src="products-locks.js"></script>
+<script src="products.js"></script>
+<script src="engine.js"></script>
+<script src="cases.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>择物 · AI 硬件选品助手</title>
+<link rel="icon" href="data:,">
+<style>
+/* 微构打样 · AI 售前技术客服 —— 界面样式
+   零依赖、纯手写 CSS；白底灰阶 + 一个主色；1440 宽最佳，1024 可用。 */
+
+:root {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --ink: #1b2330;
+  --ink-2: #55617a;
+  --ink-3: #8a94a6;
+  --line: #e4e7ee;
+  --line-2: #d5dae4;
+  --primary: #2f6fed;
+  --primary-dark: #2258cc;
+  --primary-soft: #eaf0ff;
+  --ok: #0f9d6b;
+  --ok-soft: #e6f7f0;
+  --info: #2f6fed;
+  --info-soft: #eaf0ff;
+  --warn: #d97706;
+  --warn-soft: #fdf2e2;
+  --mute: #727c8f;
+  --mute-soft: #f0f2f6;
+  --danger: #cf3b46;
+  --danger-soft: #fdecee;
+  --radius: 12px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(21, 32, 54, .04);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.app { display: flex; flex-direction: column; height: 100vh; min-height: 560px; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 24px; height: 64px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark {
+  flex: 0 0 auto;
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, #4a83f5, var(--primary) 55%, #2258cc);
+  color: #fff; font-size: 17px; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-title { font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+.brand-sub { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.mode-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 28px; padding: 0 11px;
+  border: 1px solid var(--line-2); border-radius: 999px;
+  background: #f8fafc; color: var(--ink-2);
+  font-size: 12px; white-space: nowrap;
+}
+.mode-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+
+/* ---------- 元信息条 ---------- */
+.metabar {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 16px;
+  height: 32px; padding: 0 24px;
+  font-size: 12px; color: var(--ink-3);
+  overflow: hidden; white-space: nowrap;
+}
+.meta-item { display: inline-flex; align-items: center; gap: 6px; }
+.meta-item + .meta-item::before { content: ""; width: 1px; height: 10px; background: var(--line-2); margin-right: 10px; }
+.meta-right { margin-left: auto; color: var(--ink-3); }
+.meta-item b { color: var(--ink-2); font-weight: 600; font-family: var(--mono); font-size: 11.5px; }
+
+/* ---------- 主栅格 ---------- */
+.layout {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 16px; padding: 0 24px 20px;
+}
+
+/* ---------- 对话卡片 ---------- */
+.chat {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.chat-head {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 44px; padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fcfdfe;
+}
+.chat-title { font-size: 13px; font-weight: 600; }
+.chat-hint { font-size: 12px; color: var(--ink-3); }
+
+.chat-log {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  scroll-behavior: smooth;
+}
+.chat-log::-webkit-scrollbar { width: 10px; }
+.chat-log::-webkit-scrollbar-thumb { background: #dbe0e9; border-radius: 6px; border: 3px solid #fff; }
+.chat-log::-webkit-scrollbar-thumb:hover { background: #c6cdda; }
+
+/* 首屏欢迎 */
+.welcome {
+  border: 1px dashed var(--line-2); border-radius: var(--radius);
+  background: #fbfcfe; padding: 18px 18px 16px;
+}
+.welcome h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.welcome p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); }
+.welcome p b { color: var(--ink); font-weight: 600; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chip {
+  display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  padding: 10px 12px; text-align: left;
+  background: #fff; border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.chip:hover:not(:disabled) { border-color: var(--primary); box-shadow: 0 2px 10px rgba(47, 111, 237, .12); transform: translateY(-1px); }
+.chip:active:not(:disabled) { transform: translateY(0); }
+.chip:disabled { opacity: .55; }
+.chip-q { font-size: 13px; font-weight: 500; color: var(--ink); }
+.chip-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-3); }
+.chip-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .75; }
+.chip-tag.t-answer { color: var(--ok); }
+.chip-tag.t-clarify { color: var(--info); }
+.chip-tag.t-handoff { color: var(--warn); }
+.chip-tag.t-nohit { color: var(--mute); }
+
+/* 用户消息 */
+.msg-user {
+  align-self: flex-end; max-width: min(78%, 560px);
+  background: var(--primary); color: #fff;
+  padding: 9px 14px; border-radius: 12px 12px 4px 12px;
+  font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+  box-shadow: 0 1px 2px rgba(47, 111, 237, .25);
+}
+
+/* AI 消息卡片 */
+.msg-ai {
+  align-self: stretch; max-width: 100%;
+  background: #fcfdff;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-2);
+  border-radius: var(--radius);
+  padding: 13px 15px 12px;
+}
+.msg-ai.d-answer { border-left-color: var(--ok); }
+.msg-ai.d-clarify { border-left-color: var(--info); }
+.msg-ai.d-handoff { border-left-color: var(--warn); }
+.msg-ai.d-nohit { border-left-color: var(--mute); }
+
+.ai-head { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .2px;
+  border: 1px solid transparent;
+}
+.badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge-answer { color: var(--ok); background: var(--ok-soft); border-color: #c4ebda; }
+.badge-clarify { color: var(--info); background: var(--info-soft); border-color: #cddcff; }
+.badge-handoff { color: var(--warn); background: var(--warn-soft); border-color: #f5ddb4; }
+.badge-nohit { color: var(--mute); background: var(--mute-soft); border-color: #e0e4eb; }
+
+.conf { display: inline-flex; align-items: center; gap: 6px; }
+.conf-track { width: 72px; height: 5px; border-radius: 3px; background: #eceff5; overflow: hidden; }
+.conf-fill { display: block; height: 100%; border-radius: 3px; background: var(--line-2); }
+.conf-fill.f-answer { background: var(--ok); }
+.conf-fill.f-clarify { background: var(--info); }
+.conf-fill.f-handoff { background: var(--warn); }
+.conf-fill.f-nohit { background: var(--mute); }
+.conf-num { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+.conf-label { font-size: 11px; color: var(--ink-3); }
+.latency { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+.ai-verdict { margin-top: 7px; font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: baseline; }
+.ai-verdict .k { color: var(--ink-2); font-weight: 600; }
+
+.reply { margin: 9px 0 0; font-size: 14.5px; line-height: 1.78; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+.reply .src-inline {
+  display: inline-block; margin: 0 1px; padding: 0 5px;
+  border-radius: 5px; background: var(--mute-soft); color: var(--ink-2);
+  font-size: 12px; line-height: 1.7; border: 1px solid var(--line);
+}
+
+/* 来源卡片 */
+.cites { margin-top: 12px; }
+.cites-title { font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--ink-3); text-transform: uppercase; margin-bottom: 6px; }
+.cite {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  text-align: left; transition: background .15s, border-color .15s;
+}
+.cite + .cite { margin-top: 6px; }
+.cite:hover { background: var(--primary-soft); border-color: #c9d8fb; }
+.cite-id { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); background: #f3f5f9; border-radius: 4px; padding: 1px 5px; }
+.cite-title { font-size: 12.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cite-score { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.cite-caret { font-size: 11px; color: var(--primary); white-space: nowrap; }
+.cite[aria-expanded="true"] { background: var(--primary-soft); border-color: #c9d8fb; }
+.cite-body {
+  margin: 5px 0 0; padding: 10px 12px;
+  background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  font-size: 12.5px; line-height: 1.75; color: var(--ink-2);
+  white-space: pre-wrap; word-break: break-word;
+}
+.cite-body .kb-miss { color: var(--danger); }
+
+/* 决策依据折叠 */
+.why { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.why summary {
+  list-style: none; cursor: pointer;
+  font-size: 12px; color: var(--ink-2); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; user-select: none;
+}
+.why summary::-webkit-details-marker { display: none; }
+.why summary::before {
+  content: ""; width: 0; height: 0;
+  border-left: 4.5px solid var(--ink-3); border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform .15s;
+}
+.why[open] summary::before { transform: rotate(90deg); }
+.why summary:hover { color: var(--primary); }
+.why-body { margin-top: 9px; display: flex; flex-direction: column; gap: 9px; }
+.why-row { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink-2); }
+.why-k { flex: 0 0 86px; color: var(--ink-3); font-size: 11.5px; }
+.why-v { font-family: var(--mono); font-size: 11.5px; color: var(--ink); word-break: break-all; }
+.cand { display: grid; grid-template-columns: auto minmax(0, 1fr) 74px auto; gap: 8px; align-items: center; font-size: 12px; }
+.cand-id { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.cand-title { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cand-bar { height: 4px; background: #eceff5; border-radius: 2px; overflow: hidden; }
+.cand-bar > i { display: block; height: 100%; background: #a9b7d0; border-radius: 2px; }
+.cand-score { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: right; }
+.reason-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.reason {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--warn-soft); border: 1px solid #f3dcb2; color: #a35b00;
+  font-size: 11px;
+}
+.reason code { font-family: var(--mono); font-size: 10.5px; opacity: .8; }
+.why-note { font-size: 11.5px; color: var(--ink-3); }
+
+/* 思考骨架屏 */
+.msg-skel {
+  align-self: stretch; border: 1px solid var(--line); border-radius: var(--radius);
+  background: #fcfdff; padding: 13px 15px;
+}
+.skel-line { height: 9px; border-radius: 5px; background: linear-gradient(90deg, #eef1f6 25%, #f7f9fc 37%, #eef1f6 63%); background-size: 400% 100%; animation: shimmer 1.2s ease-in-out infinite; }
+.skel-line + .skel-line { margin-top: 8px; }
+.skel-line.w-40 { width: 40%; }
+.skel-line.w-92 { width: 92%; }
+.skel-line.w-76 { width: 76%; }
+.skel-tip { margin-top: 10px; font-size: 11.5px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.spinner { width: 11px; height: 11px; border: 2px solid #d8deea; border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 系统/错误提示 */
+.msg-sys {
+  align-self: center; max-width: 92%;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--danger-soft); border: 1px solid #f6c9ce; color: #9c2731;
+  font-size: 12.5px; line-height: 1.7;
+}
+.msg-sys.info { background: #f7f9fc; border-color: var(--line); color: var(--ink-2); }
+.msg-sys b { font-weight: 600; }
+
+/* ---------- 输入区 ---------- */
+.composer { flex: 0 0 auto; border-top: 1px solid var(--line); padding: 12px 16px 10px; background: #fff; }
+.composer-box {
+  display: flex; align-items: flex-end; gap: 8px;
+  border: 1px solid var(--line-2); border-radius: var(--radius);
+  padding: 6px 6px 6px 4px; background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+.composer-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 111, 237, .12); }
+#input {
+  flex: 1 1 auto; min-height: 38px; max-height: 150px;
+  padding: 8px 10px; border: none; outline: none; resize: none;
+  background: transparent; font-size: 14px; line-height: 1.6;
+  overflow-y: auto;
+}
+.composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 11.5px; color: var(--ink-3); }
+#composer-tip { max-width: 86%; }
+.composer-count { font-family: var(--mono); font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: 9px;
+  border: 1px solid transparent; background: transparent;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.btn-sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 1px 2px rgba(47, 111, 237, .28); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn-ghost { background: #fff; border-color: var(--line-2); color: var(--ink-2); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--line-2); color: var(--ink); background: #f7f9fc; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: .5; box-shadow: none; }
+
+/* ---------- 侧栏面板 ---------- */
+.sidebar { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 2px; }
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-thumb { background: #dbe0e9; border-radius: 4px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 15px; border-bottom: 1px solid var(--line);
+  background: #fcfdfe;
+}
+.panel-head h2 { margin: 0; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 1px; }
+.panel-sub { font-size: 11px; font-weight: 400; color: var(--ink-3); }
+.panel-tag {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  background: var(--mute-soft); border: 1px solid #e3e7ee; color: var(--ink-3);
+  font-size: 11px; white-space: nowrap;
+}
+.panel-tag.live { background: var(--ok-soft); border-color: #c4ebda; color: #0b7a54; }
+.panel-tag.live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.panel-tag.live.flash { animation: tagflash .5s ease; }
+@keyframes tagflash { 0% { box-shadow: 0 0 0 0 rgba(15, 157, 107, .45); } 100% { box-shadow: 0 0 0 7px rgba(15, 157, 107, 0); } }
+.panel-body { padding: 13px 15px 14px; }
+.panel-note { margin: 8px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }
+.panel-foot { margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }
+.panel-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; }
+
+/* 滑块 */
+.slider-row + .slider-row { margin-top: 10px; }
+.slider-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-2); margin-bottom: 3px; }
+.slider-label code { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); background: #f3f5f9; padding: 0 4px; border-radius: 4px; }
+.slider-label b { font-family: var(--mono); font-size: 12.5px; color: var(--primary); font-weight: 600; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #cfdcf6, #e6eaf2); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: -5.5px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--primary);
+  box-shadow: 0 1px 3px rgba(21, 32, 54, .2);
+}
+input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
+
+.expect-box {
+  margin-top: 12px; padding: 10px 12px;
+  background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 12px; color: var(--ink-2);
+}
+.expect-line { display: flex; align-items: baseline; gap: 7px; line-height: 1.55; }
+.expect-line b { color: var(--ink); font-weight: 600; }
+.dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; display: inline-block; transform: translateY(-1px); }
+.dot.ok { background: var(--ok); }
+.dot.info { background: var(--info); }
+.dot.mute { background: var(--mute); }
+.dot.warn { background: var(--warn); }
+
+/* 评测结果 */
+.eval-result { margin-top: 12px; }
+.eval-loading { display: flex; flex-direction: column; gap: 8px; }
+.eval-loading .skel-line { height: 10px; }
+.eval-empty { font-size: 12.5px; color: var(--ink-3); }
+.metrics { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.metric {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 62px; align-items: center; gap: 8px;
+  padding: 7px 10px; background: #fff; font-size: 12px;
+}
+.metric + .metric { border-top: 1px solid var(--line); }
+.metric-label { color: var(--ink-2); display: flex; flex-direction: column; gap: 1px; }
+.metric-label small { font-size: 10.5px; color: var(--ink-3); }
+.metric-val { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); text-align: right; }
+.metric-gate { font-size: 10.5px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+.metric.pass .metric-gate { color: #0b7a54; }
+.metric.pass .metric-val { color: #0b7a54; }
+.metric.fail { background: #fffafa; }
+.metric.fail .metric-gate { color: var(--danger); }
+.metric.fail .metric-val { color: var(--danger); }
+.metric.na .metric-gate { color: var(--ink-3); }
+
+.eval-summary {
+  margin-top: 10px; padding: 9px 11px; border-radius: var(--radius-sm);
+  background: #f8fafc; border: 1px solid var(--line);
+  font-size: 12px; color: var(--ink-2); line-height: 1.7;
+}
+.eval-summary.ok { background: var(--ok-soft); border-color: #c4ebda; color: #0b6b4b; }
+.eval-summary.bad { background: var(--warn-soft); border-color: #f3dcb2; color: #8a5300; }
+.eval-summary b { font-family: var(--mono); font-weight: 600; }
+.eval-meta { margin-top: 6px; font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+
+.failures { margin-top: 12px; }
+.failures-title { font-size: 11px; font-weight: 600; letter-spacing: .5px; color: var(--ink-3); text-transform: uppercase; margin-bottom: 6px; }
+.failure {
+  padding: 8px 10px; margin-bottom: 6px;
+  background: #fffafa; border: 1px solid #f3d3d7; border-left: 3px solid var(--danger);
+  border-radius: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-2);
+}
+.failure-head { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.failure-id { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.failure-q { color: var(--ink); font-weight: 500; }
+.failure-note { font-size: 11px; color: var(--ink-3); }
+.failure-delta { font-family: var(--mono); font-size: 10.5px; color: var(--danger); }
+.failures-empty { font-size: 12px; color: #0b7a54; background: var(--ok-soft); border: 1px solid #c4ebda; border-radius: 8px; padding: 8px 10px; }
+
+/* 降级提示 */
+.degrade {
+  align-self: stretch;
+  background: var(--warn-soft); border: 1px solid #f3dcb2; border-left: 3px solid var(--warn);
+  border-radius: var(--radius); padding: 12px 14px;
+  font-size: 12.5px; line-height: 1.75; color: #7c4a00;
+}
+.degrade b { font-weight: 600; }
+.degrade code { font-family: var(--mono); font-size: 11.5px; background: rgba(217, 119, 6, .1); padding: 1px 6px; border-radius: 4px; }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 338px; gap: 14px; padding: 0 16px 16px; }
+  .metabar, .topbar { padding-left: 16px; padding-right: 16px; }
+}
+/* ============================================================
+   v2 · 硬件选品助手组件（推荐卡 / 反问卡 / 对比表 / 无资料卡
+   + 槽位面板 / 策略权重 / 评测面板）沿用上面的配色与字号体系。
+   ============================================================ */
+
+:root {
+  --rec: #0f9d6b;
+  --rec-soft: #e6f7f0;
+  --cmp: #4f5bd5;
+  --cmp-soft: #ececfb;
+}
+.msg-ai.d-recommend { border-left-color: var(--rec); }
+.msg-ai.d-compare { border-left-color: var(--cmp); }
+.badge-recommend { color: var(--rec); background: var(--rec-soft); border-color: #c4ebda; }
+.badge-compare { color: var(--cmp); background: var(--cmp-soft); border-color: #d5d7f5; }
+.conf-fill.f-recommend { background: var(--rec); }
+.conf-fill.f-compare { background: var(--cmp); }
+
+/* ---------- 槽位面板 ---------- */
+.slot-grid { display: flex; flex-direction: column; gap: 8px; }
+.slot-row { display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; min-height: 20px; }
+.slot-row-block { align-items: flex-start; }
+.slot-k { flex: 0 0 52px; color: var(--ink-3); font-size: 11.5px; letter-spacing: .5px; }
+.slot-v { flex: 1 1 auto; min-width: 0; color: var(--ink); display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.slot-empty {
+  display: inline-block; padding: 0 7px; border-radius: 6px;
+  border: 1px dashed var(--line-2); color: var(--ink-3);
+  font-size: 11.5px; line-height: 20px; background: #fafbfc;
+}
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 19px;
+  background: #f1f4f9; border: 1px solid var(--line); color: var(--ink-2);
+}
+.tag-solid { background: var(--primary-soft); border-color: #cddcff; color: #1f4fbd; }
+.tag-must { background: #fdf2e2; border-color: #f3dcb2; color: #8a5300; }
+.tag-prefer { background: #eef7f2; border-color: #c9e8da; color: #0b6b4b; }
+.tag-ctx { background: #f3f0fb; border-color: #ddd6f3; color: #5140a8; }
+.slot-hint { font-size: 11.5px; color: var(--ink-3); }
+
+/* ---------- 策略权重 ---------- */
+.weight-readout {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  margin-top: 11px; padding: 8px 10px;
+  background: #f8fafc; border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.weight-readout span { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); text-align: center; }
+
+/* ---------- 推荐卡 ---------- */
+.pcard-main {
+  margin-top: 11px; padding: 13px 14px;
+  background: #fff; border: 1px solid #cfe9dd; border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(15, 157, 107, .07);
+}
+.pcard-top { display: flex; align-items: flex-start; gap: 10px; }
+.pcard-rank {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px;
+  display: grid; place-items: center; margin-top: 2px;
+  background: var(--rec); color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 600;
+}
+.pcard-idwrap { flex: 1 1 auto; min-width: 0; }
+.pcard-name { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.pcard-name .brand { color: var(--ink-3); font-weight: 500; font-size: 12.5px; margin-right: 4px; }
+.pcard-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 8px; }
+.pcard-price { flex: 0 0 auto; text-align: right; }
+.pcard-price b { font-family: var(--mono); font-size: 16px; color: var(--ink); font-weight: 600; }
+.pcard-price small { display: block; font-size: 11px; color: var(--ink-3); }
+.pcard-specs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pspec {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  padding: 2px 8px; border-radius: 7px;
+  background: #f7f9fc; border: 1px solid var(--line);
+  font-size: 11.5px; color: var(--ink-2);
+}
+.pspec b { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; }
+.pcard-reason { margin: 10px 0 0; font-size: 13px; line-height: 1.72; color: var(--ink-2); }
+.pcard-caveat {
+  margin: 9px 0 0; padding: 7px 10px;
+  background: #fdf8f2; border: 1px solid #f3e3cc; border-radius: 8px;
+  font-size: 12px; line-height: 1.65; color: #8a5300;
+}
+.pcard-meta {
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line);
+  font-size: 11px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 10px;
+}
+.pcard-mini-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.pcard-mini { padding: 9px 11px; background: #fbfcfe; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.pcard-mini .mh { display: flex; align-items: baseline; gap: 6px; }
+.pcard-mini .mi-rank {
+  flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px;
+  display: grid; place-items: center; background: #eef1f7; color: var(--ink-3);
+  font-family: var(--mono); font-size: 10px;
+}
+.pcard-mini .mi-name { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard-mini .mi-price { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: auto; }
+.pcard-mini .mi-reason {
+  margin-top: 4px; font-size: 11.5px; line-height: 1.6; color: var(--ink-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pcard-mini .mi-caveat { margin-top: 3px; font-size: 11px; color: #a1701a; }
+
+/* ---------- 反问卡 ---------- */
+.ask { margin-top: 11px; display: flex; flex-direction: column; gap: 9px; }
+.ask-known { font-size: 12px; color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ask-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.ask-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  background: #fff; border: 1px solid #c9d8fb; color: #1f4fbd;
+  font-size: 12.5px; font-weight: 500;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.ask-btn::after { content: "→"; font-size: 10px; opacity: .65; }
+.ask-btn:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-1px); }
+.ask-note { font-size: 11px; color: var(--ink-3); }
+
+/* ---------- 对比表 ---------- */
+.cmp { margin-top: 11px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cmp-head { display: grid; background: #f7f9fc; border-bottom: 1px solid var(--line); }
+.cmp-head > div, .cmp-row > div { padding: 8px 10px; font-size: 12px; border-left: 1px solid var(--line); }
+.cmp-head > div:first-child, .cmp-row > div:first-child { border-left: none; }
+.cmp-head > div { font-weight: 600; color: var(--ink); }
+.cmp-head .cmp-dim { color: var(--ink-3); font-weight: 500; font-size: 11.5px; }
+.cmp-row { display: grid; border-top: 1px solid var(--line); }
+.cmp-row:first-of-type { border-top: none; }
+.cmp-label { color: var(--ink-3); font-size: 11.5px; background: #fcfdfe; }
+.cmp-cell { color: var(--ink-2); font-family: var(--mono); font-size: 11.5px; display: flex; align-items: center; gap: 5px; }
+.cmp-cell.win { background: var(--rec-soft); color: #0b6b4b; font-weight: 600; }
+.cmp-cell.win::after { content: "占优"; font-size: 9.5px; font-family: var(--font); background: #c9ebdc; color: #0b6b4b; border-radius: 4px; padding: 0 4px; }
+.cmp-conclusion { margin-top: 9px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
+
+/* ---------- 无资料卡 ---------- */
+.nohit-block { margin-top: 11px; display: flex; flex-direction: column; gap: 9px; }
+.nohit-part {
+  padding: 9px 11px; border-radius: var(--radius-sm);
+  background: #fafbfc; border: 1px dashed var(--line-2);
+  font-size: 12px; line-height: 1.7; color: var(--ink-2);
+}
+.nohit-part .np-k { display: block; font-size: 11px; color: var(--ink-3); letter-spacing: .4px; margin-bottom: 5px; }
+.nohit-cover { display: flex; flex-wrap: wrap; gap: 6px; }
+.nohit-suggests { display: flex; flex-wrap: wrap; gap: 7px; }
+
+/* ---------- 决策依据 ---------- */
+.why-sub { font-size: 11px; color: var(--ink-3); letter-spacing: .4px; margin: 2px 0 4px; }
+.elim { font-size: 11.5px; color: var(--ink-3); line-height: 1.7; }
+.elim b { color: var(--ink-2); font-weight: 600; }
+.wchips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- #demo 标记 ---------- */
+.demo-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  background: var(--primary-soft); border: 1px solid #cddcff; color: #1f4fbd;
+  font-size: 11px; white-space: nowrap;
+}
+
+.sidebar > .panel { flex: 0 0 auto; }
+
+/* ============================================================
+   v3 · 择物 —— 单列极简 + 右侧高级抽屉
+   默认只留：header / 欢迎语 / 6 个示例 / 输入框；
+   槽位·权重·评测全部收进 .drawer（默认隐藏）。
+   ============================================================ */
+
+:root {
+  --page: #ffffff;
+  --soft: #f5f6f8;
+  --bubble: #f1f3f7;
+  --hair: #e7eaef;
+  --hair-strong: #d8dde5;
+  --text: #1b2330;
+  --text-2: #5a6474;
+  --text-3: #8c95a3;
+  --brand: #2f6fed;
+  --brand-soft: #eef3ff;
+  --green: #12805c;
+  --green-soft: #e8f6f0;
+  --orange: #b45309;
+  --orange-soft: #fdf3e6;
+  --red: #c0392b;
+}
+
+html, body { height: 100%; overflow: hidden; background: var(--page); }
+body {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+  display: block;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.site-head {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid var(--hair);
+  transition: padding-right .2s ease;
+}
+.head-in {
+  max-width: 820px; margin: 0 auto;
+  height: 62px; padding: 0 24px;
+  display: flex; align-items: center; gap: 14px;
+}
+.logo {
+  font-size: 19px; font-weight: 700; letter-spacing: 1px;
+  color: var(--text); white-space: nowrap;
+}
+.logo em { font-style: normal; color: var(--brand); }
+.tagline {
+  font-size: 12.5px; color: var(--text-3);
+  padding-left: 14px; border-left: 1px solid var(--hair);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.head-actions { margin-left: auto; display: inline-flex; gap: 8px; }
+.ghost-btn {
+  height: 30px; padding: 0 12px;
+  border: 1px solid var(--hair-strong); border-radius: 8px;
+  background: #fff; color: var(--text-2);
+  font-size: 12.5px; font-weight: 500;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.ghost-btn:hover { border-color: var(--brand); color: var(--brand); }
+.ghost-btn.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+body.drawer-open .site-head { padding-right: 376px; }
+
+/* ---------------- 主舞台 ---------------- */
+.stage {
+  max-width: 820px; margin: 0 auto;
+  padding: 0 24px;
+  display: flex; flex-direction: column;
+  height: calc(100vh - 62px); min-height: 0;
+  transition: margin-right .2s ease;
+}
+body.drawer-open .stage { margin-right: 360px; }
+.stream {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 26px;
+  padding: 34px 4px 12px;
+  scrollbar-gutter: stable;
+}
+.stream::-webkit-scrollbar { width: 8px; }
+.stream::-webkit-scrollbar-thumb { background: #e2e6ec; border-radius: 4px; }
+
+/* 首屏欢迎 */
+.welcome { text-align: left; padding: 22px 0 6px; border: none; background: none; }
+.welcome h3 {
+  margin: 0 0 10px;
+  font-size: 21px; line-height: 1.55; font-weight: 600; letter-spacing: .2px;
+}
+.welcome p { margin: 0 0 22px; font-size: 13.5px; color: var(--text-3); }
+.welcome p b { color: var(--text-2); font-weight: 600; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chip {
+  display: block; text-align: left;
+  padding: 11px 14px;
+  background: #fff; border: 1px solid var(--hair-strong); border-radius: 10px;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.chip:hover:not(:disabled) { border-color: var(--brand); background: #fbfcff; }
+.chip:active:not(:disabled) { transform: translateY(1px); }
+.chip-q { display: block; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.chip-tag { display: none; }
+
+/* ---------------- 消息 ---------------- */
+.msg-user {
+  align-self: flex-end; max-width: 82%;
+  background: var(--bubble); color: var(--text);
+  padding: 10px 15px; border-radius: 14px 14px 4px 14px;
+  font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+  box-shadow: none;
+}
+.msg-ai {
+  align-self: stretch; max-width: 100%;
+  background: #fff; border: 1px solid var(--hair);
+  border-left: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 15px 17px 14px;
+  box-shadow: none;
+}
+.msg-ai.d-recommend, .msg-ai.d-clarify, .msg-ai.d-compare, .msg-ai.d-nohit { border-left-color: var(--hair); }
+.ai-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge {
+  height: 20px; padding: 0 8px; font-size: 11px; font-weight: 600;
+  border-radius: 999px;
+}
+.badge::before { width: 4px; height: 4px; }
+.conf { gap: 6px; }
+.conf-track { width: 56px; height: 4px; }
+.conf-num { font-size: 11px; }
+.conf-label { font-size: 10.5px; color: var(--text-3); }
+.latency { font-size: 10.5px; color: var(--text-3); }
+.ai-verdict { margin-top: 6px; font-size: 11.5px; color: var(--text-3); }
+.ai-verdict .k { display: none; }
+.reply { margin: 10px 0 0; font-size: 14.5px; line-height: 1.78; color: var(--text); }
+.reply.clamp {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.reply-toggle {
+  margin-top: 4px; padding: 0; background: none; border: none;
+  color: var(--brand); font-size: 12px; font-weight: 500;
+}
+.reply-toggle:hover { text-decoration: underline; }
+
+/* 推荐卡（紧凑） */
+.pcard-main {
+  margin-top: 12px; padding: 12px 14px 11px;
+  background: #fff; border: 1px solid var(--hair-strong);
+  border-radius: 10px; box-shadow: none;
+}
+.pcard-top { gap: 10px; }
+.pcard-rank {
+  width: 18px; height: 18px; border-radius: 5px;
+  background: var(--green-soft); color: var(--green);
+  font-size: 10px; margin-top: 3px;
+}
+.pcard-name { font-size: 15px; }
+.pcard-name .brand { font-size: 12px; color: var(--text-3); margin-right: 5px; }
+.pcard-sub { display: none; }
+.pcard-price b { font-size: 16px; }
+.pcard-price small { display: none; }
+.pcard-specs { margin-top: 8px; gap: 6px; }
+.pspec { padding: 1px 7px; border-radius: 6px; background: var(--soft); border-color: transparent; font-size: 11px; }
+.pspec b { font-size: 11.5px; }
+.pcard-reason {
+  margin: 9px 0 0; font-size: 12.8px; line-height: 1.7; color: var(--text-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pcard-caveat {
+  margin: 8px 0 0; padding: 6px 9px;
+  background: #fdfaf5; border: 1px solid #f1e5d2; border-radius: 7px;
+  font-size: 11.8px; line-height: 1.6; color: var(--orange);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pcard-meta { display: none; }
+
+/* 备选一行 + 展开 */
+.backup-line {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-top: 9px; padding: 7px 10px; width: 100%;
+  background: var(--soft); border: 1px solid transparent; border-radius: 8px;
+  font-size: 12.3px; color: var(--text-2); text-align: left;
+  transition: background .15s, border-color .15s;
+}
+.backup-line:hover { background: #eef1f6; border-color: var(--hair-strong); }
+.backup-line .bl-k { color: var(--text-3); }
+.backup-line .bl-chev { margin-left: auto; color: var(--brand); font-size: 11.5px; white-space: nowrap; }
+.backup-cards { margin-top: 8px; }
+.backup-cards[hidden] { display: none; }
+.pcard-mini-list { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0; }
+.pcard-mini { padding: 9px 11px; background: #fbfcfd; border-color: var(--hair); }
+.pcard-mini .mi-name { font-size: 12px; }
+.pcard-mini .mi-reason { -webkit-line-clamp: 2; font-size: 11.3px; }
+.pcard-mini .mi-caveat { font-size: 10.8px; }
+
+/* 加价升级提示（engine 新增 stretch 字段，可选渲染） */
+.stretch {
+  margin-top: 8px; padding: 7px 10px;
+  border: 1px dashed #cfdcf6; border-radius: 8px;
+  background: #f8faff; color: #2a4d9b; font-size: 12px; line-height: 1.6;
+}
+.stretch b { font-weight: 600; }
+
+/* 反问卡 */
+.ask { margin-top: 10px; gap: 8px; }
+.ask-known { font-size: 11.8px; }
+.ask-options { gap: 6px; }
+.ask-btn { padding: 5px 11px; font-size: 12px; border-color: var(--hair-strong); color: var(--text-2); }
+.ask-btn:hover { border-color: var(--brand); color: var(--brand); background: #fbfcff; }
+.ask-note { font-size: 11px; }
+
+/* 对比表（紧凑） */
+.cmp { margin-top: 10px; border-color: var(--hair); border-radius: 10px; }
+.cmp-head { background: #fbfcfd; }
+.cmp-head > div, .cmp-row > div { padding: 6px 10px; font-size: 11.8px; }
+.cmp-head > div { font-size: 12px; }
+.cmp-label { font-size: 11px; background: #fcfdfe; }
+.cmp-cell { font-size: 11.3px; }
+.cmp-cell.win { background: var(--green-soft); color: var(--green); }
+.cmp-cell.win::after { display: none; }
+.cmp-conclusion { margin-top: 8px; font-size: 12.5px; color: var(--text-2); line-height: 1.7; }
+
+/* 无资料卡（紧凑） */
+.nohit-block { margin-top: 10px; gap: 8px; }
+.nohit-part { padding: 8px 10px; border-radius: 8px; font-size: 11.8px; line-height: 1.65; background: #fbfcfd; }
+.nohit-part .np-k { font-size: 10.5px; margin-bottom: 4px; }
+.nohit-cover, .nohit-suggests { gap: 6px; }
+
+/* 决策依据 */
+.why { margin-top: 11px; padding-top: 8px; border-top: 1px dashed var(--hair); }
+.why summary { font-size: 11.5px; color: var(--text-3); }
+.why-body { gap: 8px; }
+.why-sub { font-size: 10.5px; }
+.why-row { font-size: 11.5px; }
+.why-k { flex-basis: 74px; font-size: 11px; }
+.why-v { font-size: 11px; }
+.cand { font-size: 11.5px; }
+.cand-id { font-size: 10px; }
+.cand-score { font-size: 10.5px; }
+.elim { font-size: 11px; }
+.reason { font-size: 10.5px; padding: 1px 7px; }
+
+/* 骨架屏 / 系统提示 */
+.msg-skel { border-color: var(--hair); padding: 14px 16px; border-radius: 12px; }
+.msg-sys { font-size: 12.5px; padding: 9px 13px; }
+
+/* ---------------- 输入区（吸底） ---------------- */
+.composer-wrap {
+  flex: 0 0 auto; position: static;
+  padding: 12px 0 18px;
+  background: #fff;
+}
+.composer-box {
+  display: flex; align-items: flex-end; gap: 8px;
+  border: 1px solid var(--hair-strong); border-radius: 12px;
+  background: #fff; padding: 6px 6px 6px 4px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.composer-box:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47, 111, 237, .10); }
+#input {
+  flex: 1 1 auto; min-height: 40px; max-height: 160px;
+  padding: 9px 11px; border: none; outline: none; resize: none;
+  background: transparent; font-size: 14.5px; line-height: 1.6;
+}
+.send-btn {
+  flex: 0 0 auto; height: 36px; padding: 0 16px;
+  border: none; border-radius: 9px;
+  background: var(--brand); color: #fff;
+  font-size: 13.5px; font-weight: 600;
+  transition: background .15s, opacity .15s;
+}
+.send-btn:hover:not(:disabled) { background: #2559cc; }
+.send-btn:disabled { opacity: .5; }
+.composer-foot {
+  display: flex; justify-content: space-between; gap: 12px;
+  margin-top: 8px; font-size: 11.5px; color: var(--text-3);
+}
+#composer-tip { max-width: 82%; }
+
+/* ---------------- 高级抽屉 ---------------- */
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 40;
+  width: 360px; max-width: 92vw;
+  background: #fff; border-left: 1px solid var(--hair);
+  display: flex; flex-direction: column;
+  transform: translateX(102%);
+  transition: transform .22s cubic-bezier(.4, 0, .2, 1);
+  box-shadow: -12px 0 32px rgba(21, 32, 54, .06);
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head {
+  flex: 0 0 auto; height: 62px; padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--hair);
+}
+.drawer-title { font-size: 14px; font-weight: 600; }
+.drawer-title small { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--text-3); }
+.drawer-body { flex: 1 1 auto; overflow-y: auto; padding: 4px 18px 24px; }
+.drawer-body::-webkit-scrollbar { width: 8px; }
+.drawer-body::-webkit-scrollbar-thumb { background: #dde2ea; border-radius: 4px; }
+
+.dpanel { padding: 16px 0 16px; border-bottom: 1px solid var(--hair); }
+.dpanel:last-child { border-bottom: none; }
+.dpanel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.dpanel-head h3 { margin: 0; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+.link-btn {
+  padding: 0; border: none; background: none;
+  color: var(--brand); font-size: 11.5px; font-weight: 500;
+}
+.link-btn:hover { text-decoration: underline; }
+.link-btn.danger { color: var(--red); margin-top: 12px; }
+.dnote { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: var(--text-3); }
+.dnote-inline { font-size: 10.5px; color: var(--text-3); font-weight: 400; }
+.live-dot { font-size: 10px; font-weight: 400; color: var(--green); display: inline-flex; align-items: center; gap: 4px; }
+.live-dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.live-dot.off { color: var(--text-3); }
+.live-dot.off::before { background: var(--text-3); }
+
+.slot-grid { gap: 7px; }
+.slot-row { gap: 8px; font-size: 12px; min-height: 19px; }
+.slot-k { flex: 0 0 44px; font-size: 10.5px; }
+.slot-v { gap: 4px; }
+.slot-empty { font-size: 10.5px; line-height: 18px; padding: 0 6px; }
+.tag { padding: 0 7px; font-size: 10.8px; line-height: 18px; border-radius: 6px; }
+.tag-solid { background: var(--brand-soft); border-color: #d5e0fb; color: #1f4fbd; }
+.tag-must { background: var(--orange-soft); border-color: #f0dfc6; color: var(--orange); }
+.tag-prefer { background: var(--green-soft); border-color: #cfe9dd; color: var(--green); }
+.tag-ctx { background: #f4f1fb; border-color: #e2dcf4; color: #5343a8; }
+
+.slider-row + .slider-row { margin-top: 9px; }
+.slider-label { font-size: 11.5px; margin-bottom: 2px; color: var(--text-2); }
+.slider-label b { font-size: 11.5px; color: var(--brand); }
+input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
+.weight-readout { margin-top: 10px; padding: 7px 8px; border-radius: 8px; background: var(--soft); border-color: transparent; }
+.weight-readout span { font-size: 10.5px; }
+
+.primary-btn {
+  height: 34px; padding: 0 14px; border: none; border-radius: 9px;
+  background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 600;
+}
+.primary-btn:hover:not(:disabled) { background: #2559cc; }
+.primary-btn:disabled { opacity: .5; }
+.primary-btn.block { width: 100%; }
+
+.eval-result { margin-top: 10px; }
+.metrics { border-radius: 8px; border-color: var(--hair); }
+.metric { padding: 6px 9px; font-size: 11.3px; grid-template-columns: minmax(0,1fr) auto 56px; }
+.metric-label small { font-size: 10px; }
+.metric-val { font-size: 11.5px; }
+.metric-gate { font-size: 9.5px; }
+.eval-summary { padding: 8px 10px; font-size: 11.3px; }
+.eval-meta { font-size: 10px; }
+.failure { padding: 7px 9px; font-size: 11px; }
+.failure-q { font-size: 11.3px; }
+.failure-note { font-size: 10px; }
+.failures-empty { font-size: 11px; }
+.failures-title { font-size: 10px; }
+
+.dmeta .meta-line { font-size: 11px; color: var(--text-3); line-height: 1.8; }
+.dmeta .meta-line b { color: var(--text-2); font-weight: 600; }
+.dmeta .meta-note { margin-top: 4px; color: #a2aab6; }
+
+[hidden] { display: none !important; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+  z-index: 60; padding: 9px 16px; border-radius: 999px;
+  background: rgba(27, 35, 48, .92); color: #fff;
+  font-size: 12px; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(21, 32, 54, .18);
+}
+.toast[hidden] { display: none; }
+
+/* ---------------- 窄屏 ---------------- */
+@media (max-width: 1100px) {
+  body.drawer-open .stage { margin-right: 0; }
+  body.drawer-open .site-head { padding-right: 0; }
+}
+@media (max-width: 720px) {
+  .head-in { padding: 0 16px; height: 56px; gap: 10px; }
+  .tagline { display: none; }
+  .stage { padding: 0 16px; }
+  .welcome h3 { font-size: 18px; }
+  .chips { grid-template-columns: 1fr; }
+  .drawer { width: 100%; }
+  .msg-user { max-width: 88%; }
+  .pcard-mini-list { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="head-in">
+    <span class="logo">择<em>物</em></span>
+    <span class="tagline">先说清，再推荐；每条理由都查得到</span>
+    <span class="head-actions">
+      <button class="ghost-btn" id="btn-demo" type="button" title="自动跑四条示例并评测">演示</button>
+      <button class="ghost-btn" id="btn-advanced" type="button" aria-expanded="false">高级</button>
+    </span>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="stream" id="chat-log" role="log" aria-live="polite"></div>
+  <div class="composer-wrap">
+    <div class="composer-box">
+      <textarea id="input" rows="1" placeholder="说说你要买什么、预算多少，例如：2000 以内通勤降噪耳机"></textarea>
+      <button class="send-btn" id="btn-send" type="button">发送</button>
+    </div>
+    <div class="composer-foot">
+      <span id="composer-tip">Enter 发送 · Shift+Enter 换行</span>
+      <span id="composer-count">0 字</span>
+    </div>
+  </div>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="高级面板">
+  <div class="drawer-head">
+    <span class="drawer-title">高级 <small>槽位 · 权重 · 评测</small></span>
+    <button class="ghost-btn" id="btn-drawer-close" type="button">收起</button>
+  </div>
+
+  <div class="drawer-body">
+
+    <section class="dpanel">
+      <div class="dpanel-head">
+        <h3>槽位</h3>
+        <button class="link-btn" id="btn-reset-slots" type="button">清空槽位</button>
+      </div>
+      <div class="slot-grid">
+        <div class="slot-row"><span class="slot-k">品类</span><span class="slot-v" id="slot-category"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row"><span class="slot-k">预算</span><span class="slot-v" id="slot-budget"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block"><span class="slot-k">硬约束</span><span class="slot-v slot-tags" id="slot-must"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block"><span class="slot-k">偏好</span><span class="slot-v slot-tags" id="slot-prefer"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block"><span class="slot-k">场景</span><span class="slot-v slot-tags" id="slot-context"><span class="slot-empty">未识别</span></span></div>
+        <div class="slot-row slot-row-block" id="slot-exclude-row" hidden><span class="slot-k">排除</span><span class="slot-v slot-tags" id="slot-exclude"></span></div>
+      </div>
+      <p class="dnote" id="slot-note">槽位会跨轮累积，新说法覆盖旧值。</p>
+    </section>
+
+    <section class="dpanel">
+      <div class="dpanel-head">
+        <h3>策略权重 <span class="live-dot" id="strategy-live">实时生效</span></h3>
+        <button class="link-btn" id="btn-reset-weights" type="button">恢复默认</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>价格敏感度</span><b id="v-price">1.00</b></div>
+        <input type="range" id="sl-price" min="0.20" max="2.00" step="0.05" value="1.00" aria-label="价格敏感度">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>性能权重</span><b id="v-perf">1.00</b></div>
+        <input type="range" id="sl-perf" min="0.20" max="2.00" step="0.05" value="1.00" aria-label="性能权重">
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>口碑权重</span><b id="v-rep">1.00</b></div>
+        <input type="range" id="sl-rep" min="0.20" max="2.00" step="0.05" value="1.00" aria-label="口碑权重">
+      </div>
+      <div class="weight-readout" id="weight-readout"><span>价格 ×1.00</span><span>性能 ×1.00</span><span>口碑 ×1.00</span></div>
+      <p class="dnote" id="strategy-note">默认权重见契约 §6.2：耳机 noise .30 / price .30；扫地机 suction .25 等</p>
+      <p class="dnote" id="weights-used">上次生效权重：—</p>
+    </section>
+
+    <section class="dpanel">
+      <div class="dpanel-head">
+        <h3>离线评测 <span class="dnote-inline" id="eval-count">— 条</span></h3>
+      </div>
+      <button class="primary-btn block" id="btn-eval" type="button">跑一遍评测（— 条）</button>
+      <p class="dnote" id="eval-note">用当前权重跑 app/cases.js 全量用例，红线不达标即红。</p>
+      <div class="eval-result" id="eval-result" hidden></div>
+    </section>
+
+    <section class="dpanel dmeta">
+      <div class="meta-line" id="meta-engine">引擎 —</div>
+      <div class="meta-line" id="meta-data">样本 —</div>
+      <div class="meta-line" id="meta-weights">权重 —</div>
+      <div class="meta-line meta-note">本地策略引擎 · 离线可跑 · 页面不发起任何网络请求</div>
+      <button class="link-btn danger" id="btn-clear" type="button">清空会话</button>
+    </section>
+
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/*
+ * products-headphones.js —— 降噪耳机数据集（9 款，hp-001 ~ hp-009）
+ * 契约：CONTRACT-v2.md §3（产品 schema）+ §5（headphones specs 固定键）
+ *
+ * 口径说明（写进 note 字段，避免下游误读）：
+ * 1. 降噪为 1-3 档：3 = 该形态下第一梯队（官方宣称 -40dB 级且实测公认强）；2 = 有降噪但明显弱一档；
+ *    1 = 基本只有被动隔音。档位是横向排序用的粗刻度，不是 dB 实测值。
+ * 2. 续航h：头戴 = 开降噪单次满电小时数；入耳/TWS = 开降噪单次满电小时数（不含充电盒补电）。
+ *    这样不同形态之间才可比（BATTERY 硬约束按 续航h >= 8 判定）。
+ * 3. 重量g：头戴 = 整机含耳罩重量；入耳 = 单只耳机重量。LIGHT 硬约束按 <= 250 判定，
+ *    对入耳形态天然成立，所以入耳的"轻"不构成差异，靠 佩戴 与 bestFor 表达。
+ * 4. 延迟ms：只在厂商有明确游戏模式标称时填数，其他一律 null（不做估算）。
+ * 5. 生态：apple = 只在苹果生态体验完整；android = 只在安卓/鸿蒙体验完整；通用 = 两端接近对等。
+ * 6. 价格 price 为 2025-11 参考到手价中位，priceRange 为常见浮动区间，单位整数元。
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.PRODUCTS_HEADPHONES = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  var SOURCE = "厂商官网参数 + 电商页面（2025-11）";
+  var UPDATED = "2025-11";
+
+  return [
+    {
+      id: "hp-001",
+      brand: "Sony",
+      name: "WH-1000XM5",
+      category: "headphones",
+      price: 2299,
+      priceRange: [2099, 2499],
+      tags: ["头戴", "降噪", "无线", "通勤"],
+      specs: {
+        "降噪": 3,
+        "续航h": 30,
+        "重量g": 250,
+        "佩戴": "头戴",
+        "通话": 3,
+        "防水": "无",
+        "多点": true,
+        "生态": "通用",
+        "延迟ms": null,
+        "折叠": false
+      },
+      pros: [
+        "头戴降噪第一梯队，飞机与地铁的低频轰鸣压得住",
+        "续航 30h，一周出差不用频繁充电",
+        "通话降噪好，风噪环境下对方也能听清"
+      ],
+      cons: [
+        "不可折叠，收纳盒体积大，小包塞不下",
+        "耳罩偏薄，戴眼镜时镜腿会压耳",
+        "同档价格偏高，预算紧的人要犹豫"
+      ],
+      bestFor: ["通勤", "飞机", "开放办公", "长途出差"],
+      notFor: ["要塞进单肩小包", "运动出汗时佩戴", "预算紧、只看千元档"],
+      knownIssues: ["长期使用头梁转轴有轻微异响", "夏季耳罩透气一般，久戴会热"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "多点连接需升级固件后支持；不支持折叠，收纳是这批头戴里最占地方的。"
+    },
+    {
+      id: "hp-002",
+      brand: "Apple",
+      name: "AirPods Pro 2（USB-C）",
+      category: "headphones",
+      price: 1799,
+      priceRange: [1599, 1999],
+      tags: ["入耳", "降噪", "苹果", "真无线"],
+      specs: {
+        "降噪": 3,
+        "续航h": 6,
+        "重量g": 5,
+        "佩戴": "入耳",
+        "通话": 3,
+        "防水": "IP54",
+        "多点": false,
+        "生态": "apple",
+        "延迟ms": null,
+        "折叠": false
+      },
+      pros: [
+        "入耳降噪强，通透模式过渡自然，戴一天不闷",
+        "苹果设备之间自动切换，开盖即连，几乎零操作",
+        "单耳重量轻，耳道压迫感小，侧躺也能戴"
+      ],
+      cons: [
+        "单次续航 6h，跨洋航班要回充电盒补电",
+        "安卓机只能用基础功能，没有弹窗与自适应音频",
+        "防水只到 IP54，不能戴着冲水"
+      ],
+      bestFor: ["iPhone 用户", "通勤", "办公室", "轻度运动"],
+      notFor: ["安卓主力机", "单次一整天不断电", "油耳或耳道敏感"],
+      knownIssues: ["耳塞套用久会变形需更换", "充电盒转轴用久有轻微松动"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "多点填 false：苹果生态内自动切换不等同标准双设备多点；延迟无官方数据，填 null。"
+    },
+    {
+      id: "hp-003",
+      brand: "Bose",
+      name: "QuietComfort 45（QC45）",
+      category: "headphones",
+      price: 1799,
+      priceRange: [1499, 1999],
+      tags: ["头戴", "降噪", "轻量", "可折叠"],
+      specs: {
+        "降噪": 3,
+        "续航h": 24,
+        "重量g": 240,
+        "佩戴": "头戴",
+        "通话": 2,
+        "防水": "无",
+        "多点": true,
+        "生态": "通用",
+        "延迟ms": null,
+        "折叠": true
+      },
+      pros: [
+        "重量轻、头梁压力小，戴一上午不夹头",
+        "续航 24h，通勤用户一周一充",
+        "可折叠，收纳体积比同级头戴小"
+      ],
+      cons: [
+        "通话麦克风一般，嘈杂处对方听不清",
+        "不支持 LDAC 等高码率协议，音质上限一般",
+        "没有自适应降噪，户外风噪明显"
+      ],
+      bestFor: ["长时间佩戴", "通勤", "图书馆", "办公室"],
+      notFor: ["常在嘈杂环境开会", "追最新一代降噪", "要高解析音质"],
+      knownIssues: ["头梁蛋白皮用久了易脱皮", "耳罩海绵久用会发硬"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "降噪给 3 是按公开评测口径（同代 Bose 头戴仍属第一梯队），但没有自适应档，风噪控制弱于 XM5。"
+    },
+    {
+      id: "hp-004",
+      brand: "华为",
+      name: "FreeBuds Pro 3",
+      category: "headphones",
+      price: 1499,
+      priceRange: [1299, 1699],
+      tags: ["入耳", "降噪", "安卓", "通话"],
+      specs: {
+        "降噪": 3,
+        "续航h": 6.5,
+        "重量g": 6,
+        "佩戴": "入耳",
+        "通话": 3,
+        "防水": "IP54",
+        "多点": true,
+        "生态": "android",
+        "延迟ms": 90,
+        "折叠": false
+      },
+      pros: [
+        "入耳降噪接近头戴水平，地铁里能压住报站声",
+        "骨传导通话在风噪下也稳，对方说听得清",
+        "支持双设备同时连接，手机和电脑来回切"
+      ],
+      cons: [
+        "单次续航 6.5h，重度使用一天要回盒",
+        "非华为设备上骨声纹、高清编码不可用",
+        "耳塞偏硬，耳道窄的人久戴不适"
+      ],
+      bestFor: ["安卓/华为手机", "通勤", "电话会议"],
+      notFor: ["iPhone 主力机", "需要一整天不断电", "耳道窄小敏感"],
+      knownIssues: ["固件升级后偶发左右耳电量显示不同步"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "延迟 90ms 是官方标称（需华为设备游戏模式），实测随手机变化；通话强是它相对同价入耳的最大差异。"
+    },
+    {
+      id: "hp-005",
+      brand: "小米",
+      name: "Redmi Buds 5 Pro",
+      category: "headphones",
+      price: 399,
+      priceRange: [349, 449],
+      tags: ["入耳", "低价", "降噪", "安卓"],
+      specs: {
+        "降噪": 2,
+        "续航h": 6.5,
+        "重量g": 5,
+        "佩戴": "入耳",
+        "通话": 2,
+        "防水": "IP54",
+        "多点": true,
+        "生态": "android",
+        "延迟ms": 60,
+        "折叠": false
+      },
+      pros: [
+        "同价少见的配置组合：降噪 + IP54 + 高清编码",
+        "双设备连接，手机和电脑来回切不用重连",
+        "单耳重量轻，日常戴一整天不压耳"
+      ],
+      cons: [
+        "降噪只在中低频段有效，人声和风噪压不住",
+        "通话一般，骑车或大风天对方听不清",
+        "耳塞套偏硬，小耳道戴久会胀"
+      ],
+      bestFor: ["预算紧的通勤党", "安卓手机", "备机/备用耳机"],
+      notFor: ["经常电话会议", "追音质细节", "耳道敏感"],
+      knownIssues: ["降噪开到最大有轻微底噪", "充电盒盖偏松"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "降噪给 2：官方标称的 dB 值好看，但实测人声段与风噪明显弱于一线，按档位只能算够用。"
+    },
+    {
+      id: "hp-006",
+      brand: "漫步者",
+      name: "NeoBuds Pro 2",
+      category: "headphones",
+      price: 599,
+      priceRange: [499, 699],
+      tags: ["入耳", "高性价比", "降噪", "音质"],
+      specs: {
+        "降噪": 3,
+        "续航h": 4.5,
+        "重量g": 5,
+        "佩戴": "入耳",
+        "通话": 2,
+        "防水": "IP54",
+        "多点": true,
+        "生态": "通用",
+        "延迟ms": 80,
+        "折叠": false
+      },
+      pros: [
+        "这个价位降噪最强的一档，官方标称减噪深度接近旗舰",
+        "圈铁双单元加高清编码，人声细节比同价好",
+        "双设备连接与 IP54 都给到了"
+      ],
+      cons: [
+        "开降噪单次续航 4.5h，是这批里最短的",
+        "APP 功能多但固件迭代慢，小问题修得晚",
+        "耳塞偏大，小耳道塞不进去"
+      ],
+      bestFor: ["预算有限的通勤党", "安卓手机", "音质优先但预算紧"],
+      notFor: ["要长续航", "耳道小而敏感", "只用苹果生态"],
+      knownIssues: ["部分手机高清编码下偶发断连", "触控容易误触"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "延迟 80ms 为官方游戏模式标称；续航 4.5h 是开降噪单次，短续航是它的硬代价。"
+    },
+    {
+      id: "hp-007",
+      brand: "声阔",
+      name: "Space A40",
+      category: "headphones",
+      price: 699,
+      priceRange: [599, 799],
+      tags: ["入耳", "长续航", "降噪", "轻量"],
+      specs: {
+        "降噪": 2,
+        "续航h": 8,
+        "重量g": 4,
+        "佩戴": "入耳",
+        "通话": 2,
+        "防水": "IPX4",
+        "多点": true,
+        "生态": "通用",
+        "延迟ms": null,
+        "折叠": false
+      },
+      pros: [
+        "开降噪单次续航 8h，通勤一周不用回盒",
+        "单耳重量最轻，久戴耳道压力小",
+        "自适应降噪能按环境自动调档，不用手动切"
+      ],
+      cons: [
+        "降噪只到够用档，飞机上压不住低频轰鸣",
+        "通话在风噪下一般，户外接电话要挪到背风处",
+        "没有高清编码，音质上限一般"
+      ],
+      bestFor: ["长时间佩戴", "通勤", "办公室"],
+      notFor: ["飞机长途降噪", "追音质细节", "要游戏低延迟"],
+      knownIssues: ["耳塞套偏软，佩戴时易滑动"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "延迟无官方数据填 null；卖点是续航与重量，不是降噪强度，所以降噪只给 2。"
+    },
+    {
+      id: "hp-008",
+      brand: "森海塞尔",
+      name: "Momentum 4",
+      category: "headphones",
+      price: 2499,
+      priceRange: [2299, 2699],
+      tags: ["头戴", "长续航", "音质", "可折叠"],
+      specs: {
+        "降噪": 3,
+        "续航h": 60,
+        "重量g": 293,
+        "佩戴": "头戴",
+        "通话": 2,
+        "防水": "无",
+        "多点": true,
+        "生态": "通用",
+        "延迟ms": null,
+        "折叠": true
+      },
+      pros: [
+        "续航 60h，是这批里最长的，出差两周不带充电线",
+        "音质在头戴降噪里属第一档，支持高码率编码",
+        "可折叠，配硬壳收纳盒"
+      ],
+      cons: [
+        "重量偏大，戴久了压头顶",
+        "通话麦克风一般，嘈杂环境对方听不清",
+        "降噪弱于同价 Sony / Bose，只算够用"
+      ],
+      bestFor: ["长途出差", "音质优先", "办公室"],
+      notFor: ["戴久怕压头", "通勤风噪环境", "只要降噪不要音质"],
+      knownIssues: ["触控板易误触", "头梁夹力偏大，宽头型不适"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "重量 293g 超过轻量线，是它最实的代价；续航 60h 为开降噪单次。"
+    },
+    {
+      id: "hp-009",
+      brand: "Bose",
+      name: "QC Ultra 头戴式（QuietComfort Ultra）",
+      category: "headphones",
+      price: 2899,
+      priceRange: [2699, 3099],
+      tags: ["头戴", "降噪", "旗舰", "空间音频"],
+      specs: {
+        "降噪": 3,
+        "续航h": 24,
+        "重量g": 253,
+        "佩戴": "头戴",
+        "通话": 3,
+        "防水": "无",
+        "多点": true,
+        "生态": "通用",
+        "延迟ms": null,
+        "折叠": true
+      },
+      pros: [
+        "自适应降噪加沉浸式空间音频，飞机上体验是这批最好的",
+        "重量控制得好，耳罩包裹感强，久戴不夹头",
+        "通话清晰，风噪抑制好，户外开会能用"
+      ],
+      cons: [
+        "这批里价格最高，溢价主要买品牌与空间音频",
+        "只有高通的低延迟编码，不支持 LDAC",
+        "耳罩不可换，脏了只能返厂处理"
+      ],
+      bestFor: ["飞机", "通勤", "预算充足", "空间音频尝鲜"],
+      notFor: ["预算紧", "要高解析蓝牙协议", "需要可换耳罩"],
+      knownIssues: ["空间音频在部分安卓机需手动开启", "长期使用头梁轻微异响"],
+      source: SOURCE,
+      updated: UPDATED,
+      note: "延迟无官方数据填 null；降噪与 XM5 同档，差在空间音频与通话，贵在品牌溢价。"
+    }
+  ];
+});
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.PRODUCTS_ROBOTS = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  // 扫地机器人数据集（8 款）。specs 键名严格按 CONTRACT-v2.md §5：
+  // 吸力Pa / 拖地 / 自动集尘 / 自动洗拖布 / 续航min / 噪音dB / 越障mm / 机身高度cm / 避障
+  // 口径：价格取 2025-11 电商到手价区间中位；参数取厂商官网 + 第三方评测公开值，厂商未公布的填 null。
+  return [
+    {
+      id: "rb-001",
+      brand: "石头",
+      name: "G20S",
+      category: "robots",
+      price: 4499,
+      priceRange: [4199, 4799],
+      tags: ["扫拖一体", "自动洗拖布", "自动集尘", "激光导航"],
+      specs: {
+        吸力Pa: 8000,
+        拖地: 3,
+        自动集尘: true,
+        自动洗拖布: true,
+        续航min: 180,
+        噪音dB: 62,
+        越障mm: 20,
+        机身高度cm: 9.7,
+        避障: 3
+      },
+      pros: [
+        "双旋拖布带抬升，拖完地过地毯不会把水带上去",
+        "基站自动集尘 + 自动洗拖布 + 热风烘干，一周基本不用动手",
+        "激光雷达可下沉，机身 9.7cm 能钻进多数沙发底"
+      ],
+      cons: [
+        "基站体积大，要专门留一块地方并接上下水",
+        "地毯上吸力会衰减，长毛地毯建议先干吸一遍",
+        "尘袋和清洁液是持续开销，一年耗材约两三百"
+      ],
+      bestFor: ["养宠家庭", "120-160 平户型", "不想手洗拖布"],
+      notFor: ["预算 3000 内", "没地方放基站的小户型", "只想扫地不想拖地"],
+      knownIssues: ["边刷长期使用容易缠头发，需要定期剪掉", "硬水地区基站清水箱易结垢"],
+      source: "厂商官网参数 + 电商页面（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "rb-002",
+      brand: "科沃斯",
+      name: "T30 Pro",
+      category: "robots",
+      price: 3999,
+      priceRange: [3699, 4199],
+      tags: ["扫拖一体", "自动洗拖布", "自动集尘", "方形机身"],
+      specs: {
+        吸力Pa: 8000,
+        拖地: 3,
+        自动集尘: true,
+        自动洗拖布: true,
+        续航min: 180,
+        噪音dB: 63,
+        越障mm: 20,
+        机身高度cm: 10.4,
+        避障: 3
+      },
+      pros: [
+        "方形机身贴边清扫，直角墙边比圆机身干净",
+        "基站自动集尘 + 自动洗拖布，可选装上下水",
+        "吸力 8000Pa，猫砂和浮毛一次带走"
+      ],
+      cons: [
+        "机身 10.4cm，低于 10cm 的沙发底进不去",
+        "标准模式噪音偏大，夜里扫会吵到人"
+      ],
+      bestFor: ["边角多的户型", "养宠家庭", "想少动手"],
+      notFor: ["家具底部普遍低于 10cm", "对噪音敏感"],
+      knownIssues: ["拖布盘容易卡长发，需要每周拆下来清"],
+      source: "厂商官网参数 + 电商页面（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "rb-003",
+      brand: "追觅",
+      name: "X40 Pro",
+      category: "robots",
+      price: 4999,
+      priceRange: [4699, 5299],
+      tags: ["旗舰", "机械臂", "自动洗拖布", "自动集尘"],
+      specs: {
+        吸力Pa: 12000,
+        拖地: 3,
+        自动集尘: true,
+        自动洗拖布: true,
+        续航min: 200,
+        噪音dB: 60,
+        越障mm: 22,
+        机身高度cm: 9.8,
+        避障: 3
+      },
+      pros: [
+        "吸力 12000Pa 是本表最高，细灰和宠物毛吸得最彻底",
+        "机械臂拖布能外伸贴边，墙角和边缘也能拖到",
+        "越障 22mm，过门槛和地毯边更稳"
+      ],
+      cons: [
+        "4999 是本表第二贵，预算 4000 内直接出局",
+        "功能多，App 里模式设置偏复杂，上手要花时间"
+      ],
+      bestFor: ["大户型", "养宠家庭", "追求清洁上限"],
+      notFor: ["预算 4000 内", "不想研究 App 设置的人"],
+      knownIssues: ["机械臂结构长期使用可能出现轻微异响"],
+      source: "厂商官网参数 + 第三方评测（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "rb-004",
+      brand: "云鲸",
+      name: "J4",
+      category: "robots",
+      price: 3299,
+      priceRange: [2999, 3599],
+      tags: ["拖地强", "免手洗", "静音"],
+      specs: {
+        吸力Pa: 8000,
+        拖地: 3,
+        自动集尘: false,
+        自动洗拖布: true,
+        续航min: 180,
+        噪音dB: 61,
+        越障mm: 20,
+        机身高度cm: 10.7,
+        避障: 2
+      },
+      pros: [
+        "双旋加压拖布，厨房油渍和干涸污渍比一般机型拖得干净",
+        "噪音 61dB，晚上扫不容易吵到人",
+        "基站自动洗拖布 + 烘干，拖布不发臭"
+      ],
+      cons: [
+        "基站不自集尘，尘盒要自己倒，三到五天一次",
+        "机身 10.7cm，矮家具底下进不去"
+      ],
+      bestFor: ["地砖地板为主的家庭", "在意拖地效果", "对噪音敏感"],
+      notFor: ["不想倒尘盒", "地毯面积大", "家具底部很矮"],
+      knownIssues: ["尘盒容量偏小，养宠家庭要倒得更勤"],
+      source: "厂商官网参数 + 第三方评测（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "rb-005",
+      brand: "小米",
+      name: "全能扫拖机器人 3",
+      category: "robots",
+      price: 2499,
+      priceRange: [2299, 2699],
+      tags: ["性价比", "自动集尘", "自动洗拖布"],
+      specs: {
+        吸力Pa: 5000,
+        拖地: 2,
+        自动集尘: true,
+        自动洗拖布: true,
+        续航min: 150,
+        噪音dB: 66,
+        越障mm: 20,
+        机身高度cm: 9.5,
+        避障: 2
+      },
+      pros: [
+        "2499 就给到自动集尘 + 自动洗拖布，同价位配置最全",
+        "机身 9.5cm，多数沙发和床底能进"
+      ],
+      cons: [
+        "吸力 5000Pa 偏入门，长毛地毯上吃力",
+        "噪音 66dB，基本只能白天用",
+        "避障靠单目视觉，数据线和拖鞋要提前收"
+      ],
+      bestFor: ["预算 2500 左右", "小户型", "想要全能基站又不想花 4000"],
+      notFor: ["长毛地毯多", "对噪音敏感", "对避障要求高"],
+      knownIssues: ["深度功能依赖米家 App，跨生态联动一般"],
+      source: "厂商官网参数 + 电商页面（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "rb-006",
+      brand: "iRobot",
+      name: "Roomba j9+",
+      category: "robots",
+      price: 5999,
+      priceRange: [5299, 6499],
+      tags: ["纯扫地", "自动集尘", "防缠绕"],
+      specs: {
+        吸力Pa: 4500,
+        拖地: 1,
+        自动集尘: true,
+        自动洗拖布: false,
+        续航min: 120,
+        噪音dB: 65,
+        越障mm: 20,
+        机身高度cm: 8.7,
+        避障: 2
+      },
+      pros: [
+        "机身 8.7cm 是本表最矮，床底和矮柜下面能进",
+        "双胶刷防缠绕，长发和宠物毛不容易裹住滚刷",
+        "自动集尘基站可存约 60 天垃圾，倒垃圾频率最低"
+      ],
+      cons: [
+        "拖地只有一块平板布，基本等于没有，别指望擦地",
+        "5999 买到的是纯扫能力，性价比在本表垫底",
+        "续航 120min，大户型要中途回充"
+      ],
+      bestFor: ["家里地毯多、只想扫地", "家具底部很矮", "在意防缠绕"],
+      notFor: ["想扫拖一体", "预算 4000 内", "大户型一次扫完"],
+      knownIssues: ["厚地毯边缘容易卡住，脱困要人工帮忙"],
+      source: "厂商官网参数 + 第三方评测（2025-11）",
+      updated: "2025-11",
+      note: "iRobot 官方不公布吸力 Pa 数值，此处按第三方评测换算口径估算，只用于横向比较。"
+    },
+    {
+      id: "rb-007",
+      brand: "美的",
+      name: "V12",
+      category: "robots",
+      price: 1999,
+      priceRange: [1799, 2199],
+      tags: ["入门", "性价比"],
+      specs: {
+        吸力Pa: 4000,
+        拖地: 2,
+        自动集尘: false,
+        自动洗拖布: false,
+        续航min: 120,
+        噪音dB: 68,
+        越障mm: 15,
+        机身高度cm: 10.0,
+        避障: 1
+      },
+      pros: [
+        "1999 是本表最低价，基础扫拖够日常用",
+        "机身 10cm，常见家具底部能过",
+        "结构简单，耗材便宜，坏了也不心疼"
+      ],
+      cons: [
+        "拖布要手洗，基站只充电，不洗布也不集尘",
+        "越障 15mm，门槛和地毯边容易卡住",
+        "噪音 68dB 是本表最吵的一台"
+      ],
+      bestFor: ["预算 2000 内", "小户型", "第一次用扫地机"],
+      notFor: ["不想手洗拖布", "门槛多或地毯多", "对噪音敏感"],
+      knownIssues: ["红外避障对数据线和拖鞋识别一般，地面要先收"],
+      source: "厂商官网参数 + 电商页面（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "rb-008",
+      brand: "科沃斯",
+      name: "X2S",
+      category: "robots",
+      price: 3999,
+      priceRange: [3699, 4299],
+      tags: ["方形机身", "上代旗舰", "自动集尘", "自动洗拖布"],
+      specs: {
+        吸力Pa: 8000,
+        拖地: 3,
+        自动集尘: true,
+        自动洗拖布: true,
+        续航min: 180,
+        噪音dB: 62,
+        越障mm: 22,
+        机身高度cm: 9.5,
+        避障: 3
+      },
+      pros: [
+        "方形机身加 9.5cm 高度，边角清洁和钻矮家具都不吃亏",
+        "越障 22mm，过门槛能力本表并列第一",
+        "3999 拿到上代旗舰配置，比同配置新旗舰便宜一档"
+      ],
+      cons: [
+        "上代平台，固件更新和配件供应不如新款",
+        "基站水箱偏小，大户型中途要加水"
+      ],
+      bestFor: ["预算 4000 左右", "门槛多", "想要旗舰配置但不想买新款"],
+      notFor: ["只买最新款", "特别大的户型"],
+      knownIssues: ["老款机型固件更新节奏变慢"],
+      source: "厂商官网参数 + 电商页面（2025-11）",
+      updated: "2025-11",
+      note: ""
+    }
+  ];
+});
+
+</script>
+<script>
+/* products-locks.js —— 智能门锁 7 款（lk-001..lk-007）
+ * 契约：CONTRACT-v2.md §3 产品 schema / §5 locks specs 固定键
+ * 口径：价格为 2025-11 电商参考到手价（整数元），取区间中位；参数取公开口径，不确定填 null。
+ * 「免改装」仅指：适配标准 6068 锁体、替换时不需在门扇上开新孔；拆旧锁与门厚适配以安装勘测为准。
+ * 本文件零依赖，UMD 双端：Node require → module.exports；浏览器 → globalThis.PRODUCTS_LOCKS
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.PRODUCTS_LOCKS = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  return [
+    {
+      id: "lk-001",
+      brand: "小米",
+      name: "M20 Pro",
+      category: "locks",
+      price: 1699,
+      priceRange: [1599, 1799],
+      tags: ["3D人脸", "全自动", "米家"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "人脸", "钥匙"],
+        免改装: false,
+        电池续航月: 8,
+        应急供电: true,
+        生态: ["米家", "WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 3
+      },
+      pros: [
+        "3D 结构光人脸，双手提东西也能直接开门",
+        "接入米家，可远程看开门记录、发临时密码给保洁或亲戚",
+        "C 级锁芯加防撬报警，基础安防配置齐全"
+      ],
+      cons: [
+        "门体厚度要求 4.5cm 以上，薄门装不了",
+        "人脸模组耗电，续航约 8 个月，比纯指纹款短",
+        "需要拆旧锁并重新对孔，租房退租还得还原"
+      ],
+      bestFor: ["家里有老人小孩", "经常双手提东西", "已有米家设备"],
+      notFor: ["租房不能改门", "门体偏薄", "预算 1500 以内"],
+      knownIssues: ["低温环境人脸偶发识别失败需重试", "App 偶尔要重新配网", "换干电池需拆下前面板"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "人脸开启频率直接影响续航，8 个月为日常使用中位口径。"
+    },
+    {
+      id: "lk-002",
+      brand: "德施曼",
+      name: "Q5M Plus",
+      category: "locks",
+      price: 1799,
+      priceRange: [1699, 1999],
+      tags: ["全自动", "猫眼", "长续航"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "钥匙"],
+        免改装: false,
+        电池续航月: 12,
+        应急供电: true,
+        生态: ["WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 2
+      },
+      pros: [
+        "全自动推拉锁体，指纹过了直接推门，不用转把手",
+        "双电池设计，续航约 12 个月，一年充一次",
+        "带猫眼抓拍和可视对讲，门口有人能推送到手机"
+      ],
+      cons: [
+        "全自动锁体要换掉原锁体，门厚和导向片尺寸不标准就得改孔",
+        "指纹沾水或手指干裂时识别变慢，老人适应期长",
+        "猫眼常开抓拍耗电，续航会比标称短"
+      ],
+      bestFor: ["想要一步开门", "怕频繁充电", "门口想留影像"],
+      notFor: ["租房免改装", "非标门体", "只想最便宜"],
+      knownIssues: ["非标门需加装改孔板增加安装费", "猫眼偶有漏拍", "指纹头表面油污后识别率下降"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "12 个月续航为双电池、猫眼非全天候抓拍口径。"
+    },
+    {
+      id: "lk-003",
+      brand: "凯迪仕",
+      name: "K20 Pro Max",
+      category: "locks",
+      price: 2099,
+      priceRange: [1999, 2299],
+      tags: ["3D人脸", "可视大屏", "猫眼"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "人脸", "钥匙"],
+        免改装: false,
+        电池续航月: 10,
+        应急供电: true,
+        生态: ["WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 3
+      },
+      pros: [
+        "3D 人脸加室内可视大屏，不用凑到猫眼前看人",
+        "人脸、指纹、密码、NFC、钥匙五种开法，谁都能用",
+        "C 级锁芯加防撬报警，锁体用料扎实"
+      ],
+      cons: [
+        "大屏和猫眼常亮耗电，续航约 10 个月需留意低电提醒",
+        "门体厚度要求 4.5cm 以上，薄门要加垫片",
+        "2099 元价格偏高，租房装不划算"
+      ],
+      bestFor: ["有老人小孩的家庭", "想看清门外情况", "自住房"],
+      notFor: ["租房", "1500 元预算", "极简需求"],
+      knownIssues: ["人脸镜头沾灰后识别变慢需擦拭", "大屏在低温下响应略慢", "门厚不足需另购垫片"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: ""
+    },
+    {
+      id: "lk-004",
+      brand: "鹿客",
+      name: "S50M Pro",
+      category: "locks",
+      price: 1799,
+      priceRange: [1699, 1899],
+      tags: ["掌静脉", "米家", "猫眼"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "掌静脉", "钥匙"],
+        免改装: false,
+        电池续航月: 9,
+        应急供电: true,
+        生态: ["米家", "WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 3
+      },
+      pros: [
+        "掌静脉隔空识别，指纹磨平或沾水的老人也能开",
+        "接入米家，能和门铃、灯光串成回家场景",
+        "猫眼加逗留抓拍，门口异常会推手机"
+      ],
+      cons: [
+        "掌静脉要把手停在感应区约 1 秒，第一次用要适应",
+        "掌静脉模组耗电，续航约 9 个月",
+        "需拆旧锁换锁体，租房退租要还原"
+      ],
+      bestFor: ["老人指纹磨损", "手常沾水沾油", "米家用户"],
+      notFor: ["租房免改装", "追求即按即开", "预算 1500 以内"],
+      knownIssues: ["强逆光下掌静脉识别率下降", "感应区高度对身高 190cm 以上用户偏低", "低电量时掌静脉先被降频"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "掌静脉为活体识别，优势在指纹退化人群，不是速度优势。"
+    },
+    {
+      id: "lk-005",
+      brand: "华为",
+      name: "智能门锁 Pro",
+      category: "locks",
+      price: 2699,
+      priceRange: [2499, 2899],
+      tags: ["3D人脸", "鸿蒙生态", "高端"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "人脸", "钥匙"],
+        免改装: false,
+        电池续航月: 6,
+        应急供电: true,
+        生态: ["WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 3
+      },
+      pros: [
+        "3D 人脸识别速度快，暗光环境也能用",
+        "语音引导配网和设置，老人按提示就能改密码",
+        "C 级锁芯、防撬报警、防猫眼开锁配置齐全"
+      ],
+      cons: [
+        "人脸模组耗电大，续航约 6 个月，比其他款充电频繁",
+        "2699 元价格最高，非华为手机用户联动功能打折",
+        "需拆旧锁换锁体，安装要求高，必须官方师傅上门"
+      ],
+      bestFor: ["华为手机或鸿蒙全家桶用户", "预算充足的自住房", "看重语音引导"],
+      notFor: ["租房", "预算 2000 内", "只想少充电"],
+      knownIssues: ["低电量提醒后剩余可用时间偏短", "非华为手机部分联动不可用", "人脸镜头需定期清洁"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "续航 6 个月为人脸高频使用口径，官方标称值偏乐观。"
+    },
+    {
+      id: "lk-006",
+      brand: "萤石",
+      name: "DL20FV",
+      category: "locks",
+      price: 1499,
+      priceRange: [1399, 1599],
+      tags: ["3D人脸", "免开孔", "可视猫眼"],
+      specs: {
+        解锁方式: ["指纹", "密码", "人脸", "钥匙"],
+        免改装: true,
+        电池续航月: 8,
+        应急供电: true,
+        生态: ["WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 2
+      },
+      pros: [
+        "适配标准 6068 锁体，替换原锁体不需在门上开新孔，退租好还原",
+        "带 3D 人脸加可视猫眼，1500 元内少见",
+        "背靠萤石云，门口抓拍和报警推送做得成熟"
+      ],
+      cons: [
+        "免开孔只适配标准 6068 锁体，老式门或非标门仍要改孔",
+        "指纹沾水解锁慢，干手冬天要多按一次",
+        "人脸模组要避开门镜位置，安装位置受限"
+      ],
+      bestFor: ["租房不想破坏门", "1500 元预算想带人脸", "已有萤石摄像头"],
+      notFor: ["老式非标门", "追求最快指纹", "需要 NFC 门卡"],
+      knownIssues: ["非标门改孔需额外费用", "指纹头冬天识别偏慢", "猫眼夜视画面噪点较多"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "免改装口径：标准 6068 锁体替换不改孔；是否可装以安装师傅勘测门体为准。"
+    },
+    {
+      id: "lk-007",
+      brand: "TCL",
+      name: "K7G",
+      category: "locks",
+      price: 1299,
+      priceRange: [1199, 1399],
+      tags: ["3D人脸", "免开孔", "入门价"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "人脸", "钥匙"],
+        免改装: true,
+        电池续航月: 10,
+        应急供电: true,
+        生态: ["WiFi", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 3
+      },
+      pros: [
+        "1299 元带 3D 人脸，是本组最便宜的带人脸款",
+        "适配标准 6068 锁体，替换不改孔，租房门也能装",
+        "五种开法，人脸加指纹双保险，老人不用记密码"
+      ],
+      cons: [
+        "免开孔同样只限标准 6068 锁体，非标门要改孔",
+        "低价款面板塑料包边，质感和高端款有差距",
+        "语音提示音量偏大，夜里开门略吵"
+      ],
+      bestFor: ["租房但要人脸", "预算 1500 内", "给老人装"],
+      notFor: ["非标门体", "在意面板质感", "需要 HomeKit"],
+      knownIssues: ["非标门改孔费用另计", "强光直射下人脸偶发失败", "语音音量不可完全关闭"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "免改装口径：标准 6068 锁体替换不改孔；门厚 4cm 以上更稳妥。"
+    },
+    {
+      id: "lk-008",
+      brand: "Aqara 绿米",
+      name: "智能门锁 A100 Pro",
+      category: "locks",
+      price: 1899,
+      priceRange: [1799, 1999],
+      tags: ["HomeKit", "米家", "苹果生态"],
+      specs: {
+        解锁方式: ["指纹", "密码", "NFC", "钥匙"],
+        免改装: false,
+        电池续航月: 10,
+        应急供电: true,
+        生态: ["HomeKit", "米家", "蓝牙"],
+        锁芯: "C级",
+        防撬: true,
+        老人友好: 2
+      },
+      pros: [
+        "同价位里少数同时支持 Apple 家庭与米家的锁，跨生态不用二选一",
+        "C 级锁芯加防撬报警，安全项和 2000 元以上款齐平",
+        "指纹加密码加 NFC 加钥匙，网络断了也能进"
+      ],
+      cons: [
+        "安装要拆旧锁并可能扩孔，非标门体要师傅现场勘测，不适用租房",
+        "没有 3D 人脸和掌静脉，双手拎东西时不如人脸方便",
+        "HomeKit 自动化要在苹果家庭里单独配，第一次设置偏麻烦"
+      ],
+      bestFor: ["苹果全家桶", "自有住房", "米家与 HomeKit 都要"],
+      notFor: ["租房不破坏门体", "要人脸解锁", "预算 1500 内"],
+      knownIssues: ["非标门安装费另计", "HomeKit 联动偶发掉线需重新配网"],
+      source: "厂商官网参数页 + 电商详情页（2025-11）",
+      updated: "2025-11",
+      note: "生态按官方支持口径：支持 Apple HomeKit 与米家双平台。"
+    }
+  ];
+});
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(function (n) { return require(n); }, null); }
+  else { root.PRODUCTS = factory(null, root); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function (req, root) {
+  "use strict";
+  var CATS = ["headphones", "robots", "locks"];
+  var GLOBALS = { headphones: "PRODUCTS_HEADPHONES", robots: "PRODUCTS_ROBOTS", locks: "PRODUCTS_LOCKS" };
+  var items = [];
+  CATS.forEach(function (c) {
+    var arr = req ? req("./products-" + c + ".js") : (root && root[GLOBALS[c]]);
+    if (Array.isArray(arr)) { items = items.concat(arr); }
+  });
+  return {
+    meta: {
+      title: "硬件选品 · 示范数据集",
+      version: "2.0.0",
+      updated: "2025-11",
+      sourceNote: "公开参数与电商到手价整理，非官方口径；价格为区间中位，实际以电商页面为准。",
+      categories: {
+        headphones: { label: "降噪耳机 / TWS", budgetHint: "500 - 3000 元" },
+        robots: { label: "扫地机器人", budgetHint: "1500 - 6000 元" },
+        locks: { label: "智能门锁", budgetHint: "1000 - 3000 元" }
+      }
+    },
+    items: items
+  };
+});
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.Engine = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  var VERSION = "2.1.0";
+
+  var CATEGORY_WORDS = [
+    { cat: "headphones", words: ["降噪耳机", "蓝牙耳机", "耳机", "耳塞", "airpods", "头戴", "入耳", "tws"] },
+    { cat: "robots", words: ["扫地机器人", "扫地机", "扫拖", "拖地机", "擦地机", "扫地"] },
+    { cat: "locks", words: ["智能门锁", "指纹锁", "密码锁", "智能锁", "门锁"] }
+  ];
+  var UNSUPPORTED = ["智能手表", "手表", "手环", "相机", "单反", "微单", "投影仪", "投影机", "电视", "冰箱", "洗衣机", "空调", "路由器", "平板", "笔记本", "手机", "音箱", "显示器", "vr", "眼镜", "电动车", "充电宝", "键盘", "鼠标", "床垫", "吹风机"];
+  var SAFETY = ["助听器", "助听", "血压", "血糖", "血氧", "心率监测", "治疗", "医疗", "诊断", "康复"];
+  var COMPARE_WORDS = /对比|比一下|比比|哪个好|哪个更|选哪个|二选一|还是|vs|纠结/;
+  var UNKNOWN_SPEC = ["ldac", "aptx", "编解码", "编码协议", "蓝牙版本", "固件", "芯片型号", "认证", "保修", "维修点"];
+  var UNKNOWN_MODEL_RE = /[a-z]{2,}\d+/;
+  var GENERIC = { pro: 1, max: 1, plus: 1, air: 1, mini: 1, ultra: 1, lte: 1, buds: 1, tws: 1, the: 1, and: 1 };
+
+  var MUST_RULES = {
+    headphones: [
+      { code: "NOISE", label: "降噪要强", kw: ["降噪", "隔音", "通勤", "地铁", "飞机", "吵"], test: function (p) { return ge(p.specs.降噪, 3); }, why: function (p) { return "降噪只有 " + p.specs.降噪 + " 档，不到你要的强度"; } },
+      { code: "BATTERY", label: "续航够用", kw: ["续航", "能用一天", "一整天", "8小时", "电量"], test: function (p) { return ge(p.specs.续航h, 8); }, why: function (p) { return "单次只有 " + p.specs.续航h + " 小时，撑不了一天"; } },
+      { code: "LIGHT", label: "轻", kw: ["轻", "不夹头", "不压头", "戴久", "不累"], test: function (p) { return le(p.specs.重量g, 250); }, why: function (p) { return p.specs.重量g + "g 偏重，戴久了压头"; } },
+      { code: "WATER", label: "防水", kw: ["防水", "运动", "跑步", "出汗", "健身"], test: function (p) { return p.specs.防水 !== null && p.specs.防水 !== "无"; }, why: function (p) { return "没有防水，运动出汗用不了"; } },
+      { code: "CALL", label: "通话好", kw: ["通话", "会议", "打电话", "麦克风", "开会"], test: function (p) { return ge(p.specs.通话, 3); }, why: function (p) { return "通话只有 " + p.specs.通话 + " 档，会议里容易听不清"; } },
+      { code: "APPLE", label: "苹果生态", kw: ["苹果", "iphone", "airpods", "ios", "apple"], test: function (p) { return p.specs.生态 === "apple" || p.specs.生态 === "通用"; }, why: function (p) { return "偏向安卓生态，苹果设备上少功能"; } },
+      { code: "MULTI", label: "多设备切换", kw: ["多设备", "两台", "切换", "电脑和手机", "双设备"], test: function (p) { return p.specs.多点 === true; }, why: function (p) { return "不支持标准双设备多点"; } },
+      { code: "LATENCY", label: "低延迟", kw: ["游戏", "低延迟", "打游戏", "音画同步"], test: function (p) { return p.specs.延迟ms !== null && le(p.specs.延迟ms, 100); }, why: function (p) { return "没有标注游戏低延迟"; } }
+    ],
+    robots: [
+      { code: "PET", label: "吸毛", kw: ["宠物", "猫", "狗", "掉毛", "毛发", "猫毛", "狗毛"], test: function (p) { return ge(p.specs.吸力Pa, 5000); }, why: function (p) { return "吸力 " + p.specs.吸力Pa + "Pa，压不住宠物毛"; } },
+      { code: "BIG", label: "大户型一次扫完", kw: ["大户型", "120平", "150平", "一百平", "一次扫完", "大房子"], test: function (p) { return ge(p.specs.续航min, 150); }, why: function (p) { return "续航 " + p.specs.续航min + " 分钟，大户型要回充"; } },
+      { code: "DUST", label: "自动集尘", kw: ["自动集尘", "倒垃圾", "尘盒", "不用倒"], test: function (p) { return p.specs.自动集尘 === true; }, why: function (p) { return "没有自动集尘，要自己倒尘盒"; } },
+      { code: "MOPWASH", label: "拖布自清洁", kw: ["洗拖布", "免手洗", "自清洁", "不用手洗", "洗布"], test: function (p) { return p.specs.自动洗拖布 === true; }, why: function (p) { return "拖布要手洗，做不到免手洗"; } },
+      { code: "QUIET", label: "静音", kw: ["静音", "不吵", "晚上扫", "安静"], test: function (p) { return le(p.specs.噪音dB, 62); }, why: function (p) { return "噪音 " + p.specs.噪音dB + "dB，晚上扫偏吵"; } },
+      { code: "THRESHOLD", label: "过门槛", kw: ["门槛", "越障", "地毯", "推拉门"], test: function (p) { return ge(p.specs.越障mm, 20); }, why: function (p) { return "越障 " + p.specs.越障mm + "mm，过门槛容易卡"; } },
+      { code: "LOWBODY", label: "钻低矮家具", kw: ["沙发底", "床底", "矮家具", "低矮", "柜底"], test: function (p) { return le(p.specs.机身高度cm, 10); }, why: function (p) { return "机身 " + p.specs.机身高度cm + "cm，钻不进低矮家具"; } },
+      { code: "MOP", label: "拖地要好", kw: ["拖地", "擦地", "拖得"], test: function (p) { return ge(p.specs.拖地, 3); }, why: function (p) { return "拖地只有 " + p.specs.拖地 + " 档，到不了你要的干净度"; } }
+    ],
+    locks: [
+      { code: "RENTAL", label: "租房免开孔", kw: ["租房", "不能打孔", "不打孔", "不破坏门", "免安装", "免开孔", "免改装"], test: function (p) { return p.specs.免改装 === true; }, why: function (p) { return "要拆旧锁改孔，租房不合适"; } },
+      { code: "ELDER", label: "老人好用", kw: ["老人", "父母", "爸妈", "长辈", "不会用"], test: function (p) { return ge(p.specs.老人友好, 3); }, why: function (p) { return "老人友好只有 " + p.specs.老人友好 + " 档，对长辈偏复杂"; } },
+      { code: "HOMEKIT", label: "HomeKit", kw: ["homekit", "苹果家庭", "siri"], test: function (p) { return (p.specs.生态 || []).indexOf("HomeKit") >= 0; }, why: function (p) { return "不支持 Apple HomeKit"; } },
+      { code: "MIJIA", label: "米家", kw: ["米家", "小爱", "小米生态"], test: function (p) { return (p.specs.生态 || []).indexOf("米家") >= 0; }, why: function (p) { return "不支持米家联动"; } },
+      { code: "SAFE", label: "防撬安全", kw: ["防撬", "防盗", "安全", "c级", "锁芯"], test: function (p) { return p.specs.锁芯 === "C级" && p.specs.防撬 === true; }, why: function (p) { return "锁芯或防撬不达标"; } },
+      { code: "FACE", label: "人脸解锁", kw: ["人脸", "刷脸", "3d人脸"], test: function (p) { return (p.specs.解锁方式 || []).indexOf("人脸") >= 0; }, why: function (p) { return "没有人脸解锁"; } },
+      { code: "PALM", label: "掌静脉", kw: ["掌静脉", "隔空"], test: function (p) { return (p.specs.解锁方式 || []).indexOf("掌静脉") >= 0; }, why: function (p) { return "没有掌静脉解锁"; } },
+      { code: "BATTERY", label: "电池耐用", kw: ["电池", "换电池", "半年", "续航月"], test: function (p) { return ge(p.specs.电池续航月, 12); }, why: function (p) { return "电池只有 " + p.specs.电池续航月 + " 个月，要常换"; } }
+    ]
+  };
+  var PREFER_RULES = {
+    VALUE: { label: "性价比", kw: ["性价比", "划算", "便宜", "值", "省钱", "不贵"] },
+    QUIET: { label: "安静", kw: ["安静", "静音"] },
+    LOOK: { label: "颜值", kw: ["好看", "颜值", "外观"] },
+    EASY: { label: "省事", kw: ["省事", "好装", "简单", "方便"] }
+  };
+  var BRAND_ALIASES = { "Sony": ["sony", "索尼"], "Apple": ["apple", "苹果"], "Bose": ["bose"], "华为": ["华为"], "小米": ["小米", "redmi", "红米"], "漫步者": ["漫步者"], "声阔": ["声阔"], "森海塞尔": ["森海塞尔"], "石头": ["石头"], "科沃斯": ["科沃斯"], "追觅": ["追觅"], "云鲸": ["云鲸"], "iRobot": ["irobot"], "美的": ["美的"], "德施曼": ["德施曼"], "凯迪仕": ["凯迪仕"], "鹿客": ["鹿客"], "Aqara 绿米": ["aqara", "绿米"], "萤石": ["萤石"], "TCL": ["tcl"] };
+  var EXCLUDE_CUES = ["不要", "除了", "不考虑", "排除", "别推荐", "不想要", "不要买"];
+  var EXCLUDE_MUST_MAP = { "Apple": ["APPLE"], "小米": ["MIJIA"], "Aqara 绿米": ["HOMEKIT", "MIJIA"] };
+  var CONTEXT_WORDS = ["通勤", "地铁", "飞机", "出差", "办公", "开放办公", "运动", "跑步", "健身", "有猫", "有狗", "宠物", "租房", "老人", "父母", "卧室", "客厅", "地毯", "大户型", "学生", "宿舍"];
+  var BASE_WEIGHTS = {
+    headphones: { noise: 0.35, battery: 0.20, light: 0.10, call: 0.20, price: 0.15 },
+    robots: { suction: 0.30, mop: 0.20, auto: 0.20, clearance: 0.15, price: 0.15 },
+    locks: { unlock: 0.25, safe: 0.25, install: 0.20, eco: 0.15, price: 0.15 }
+  };
+  var DEFAULTS = { topN: 3, repWeight: 0.10, maxReplyChars: 300, inferBudgetFactor: 1.3, budgetQuantile: 0.75 };
+
+  function norm(s) { return String(s || "").toLowerCase().replace(/[\s\u3000]+/g, " ").replace(/[\u3001\uff0c\uff1b\u3002]/g, "").trim(); }
+  function squash(s) { return norm(s).replace(/[\s\-]/g, ""); }
+  function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
+  function ge(v, n) { return typeof v === "number" && v >= n; }
+  function le(v, n) { return typeof v === "number" && v <= n; }
+  function hasKw(q, kws) { for (var i = 0; i < kws.length; i++) { if (q.indexOf(kws[i]) >= 0) return kws[i]; } return null; }
+  function uniq(a) { var o = [], s = {}; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; }
+  function numIn(t) { var m = String(t || "").match(/\d+(?:\.\d+)?/g); return m ? m.map(parseFloat) : []; }
+  function productNumbers(p) {
+    var out = [p.price];
+    (p.priceRange || []).forEach(function (x) { out.push(x); });
+    Object.keys(p.specs || {}).forEach(function (k) { if (typeof p.specs[k] === "number") out.push(p.specs[k]); });
+    Object.keys(p.specs || {}).forEach(function (k) { if (typeof p.specs[k] === "string") { numIn(p.specs[k]).forEach(function (n) { out.push(n); }); } });
+    var texts = [p.name, p.note].concat(p.pros || [], p.cons || [], p.notFor || [], p.bestFor || [], p.tags || [], p.knownIssues || []);
+    numIn(texts.join(" ")).forEach(function (n) { out.push(n); });
+    return out;
+  }
+  function guardText(text, p) {
+    var bad = [];
+    numIn(text).forEach(function (n) {
+      var ok = productNumbers(p).some(function (a) { return Math.abs(a - n) < 0.001; });
+      if (!ok) bad.push(n);
+    });
+    return bad;
+  }
+  function parseBudget(q) {
+    var m;
+    if (/预算随意|不差钱|没有预算|不限预算|预算不是问题/.test(q)) return 99999;
+    m = q.match(/(\d+(?:\.\d+)?)\s*(?:元|块)?\s*(?:以内|以下|内|封顶)/); if (m) return Math.round(parseFloat(m[1]));
+    m = q.match(/不超过\s*(\d+(?:\.\d+)?)\s*(?:元|块)?/); if (m) return Math.round(parseFloat(m[1]));
+    m = q.match(/预算\s*(?:在)?\s*(\d+(?:\.\d+)?)\s*(?:元|块)?/); if (m) return Math.round(parseFloat(m[1]));
+    m = q.match(/(\d+(?:\.\d+)?)\s*[kK](?:以内|以下|内|)?/); if (m) return Math.round(parseFloat(m[1]) * 1000);
+    m = q.match(/(\d+(?:\.\d+)?)\s*千/); if (m) return Math.round(parseFloat(m[1]) * 1000);
+    m = q.match(/(\d{3,5})\s*(?:元|块)/); if (m) return Math.round(parseFloat(m[1]));
+    return null;
+  }
+  function detectCategories(q) {
+    var out = [];
+    CATEGORY_WORDS.forEach(function (c) { if (hasKw(q, c.words)) out.push(c.cat); });
+    return uniq(out);
+  }
+  function detectUnsupported(q) {
+    for (var i = 0; i < UNSUPPORTED.length; i++) { if (q.indexOf(UNSUPPORTED[i]) >= 0) return UNSUPPORTED[i]; }
+    return null;
+  }
+  function nameAliases(p) {
+    var a = {};
+    var full = squash(p.name);
+    if (full.length >= 3) a[full] = 1;
+    var runs = String(p.name || "").match(/[A-Za-z0-9][A-Za-z0-9\-]*/g) || [];
+    runs.forEach(function (r) {
+      var clean = r.replace(/-/g, "").toLowerCase();
+      if (clean.length >= 3 || /^[a-z]+\d+$/.test(clean)) a[clean] = 1;
+      var m = clean.match(/([a-z]+\d*)$/);
+      if (m && (m[1].length >= 3 || /^[a-z]+\d+$/.test(m[1]))) a[m[1]] = 1;
+    });
+    return Object.keys(a).filter(function (x) { return !GENERIC[x]; });
+  }
+  function matchProducts(q, items) {
+    var nq = squash(q), hits = [];
+    items.forEach(function (p) {
+      var al = nameAliases(p), hit = false;
+      for (var i = 0; i < al.length; i++) { if (nq.indexOf(al[i]) >= 0) { hit = true; break; } }
+      if (!hit) {
+        var brand = squash(p.brand);
+        if (brand.length >= 2 && nq.indexOf(brand) >= 0) {
+          var words = String(p.name || "").split(/[\s\u3001\uff0c]+/);
+          for (var j = 0; j < words.length; j++) {
+            var w = squash(words[j]);
+            if (w.length >= 4 && nq.indexOf(w) >= 0) { hit = true; break; }
+          }
+        }
+      }
+      if (hit) hits.push(p);
+    });
+    return hits;
+  }
+  function parseQuery(q, items) {
+    var nq = norm(q);
+    var cats = detectCategories(nq);
+    var budget = parseBudget(nq);
+    var products = matchProducts(q, items);
+    var must = [], prefer = [], context = [];
+    var excludeBrands = [], excludeSpans = [];
+    Object.keys(BRAND_ALIASES).forEach(function (brand) {
+      BRAND_ALIASES[brand].forEach(function (al) {
+        var bi = nq.indexOf(al);
+        if (bi < 0) return;
+        EXCLUDE_CUES.forEach(function (cue) {
+          var ci = nq.indexOf(cue);
+          if (ci >= 0 && Math.abs(ci - bi) <= 12) {
+            if (excludeBrands.indexOf(brand) < 0) excludeBrands.push(brand);
+            excludeSpans.push([Math.min(ci, bi) - 1, Math.max(ci, bi) + al.length + 1]);
+          }
+        });
+      });
+    });
+    function inExcluded(idx) { for (var ei = 0; ei < excludeSpans.length; ei++) { if (idx >= excludeSpans[ei][0] && idx <= excludeSpans[ei][1]) return true; } return false; }
+    cats.forEach(function (c) {
+      (MUST_RULES[c] || []).forEach(function (r) {
+        var kw = hasKw(nq, r.kw);
+        if (kw && !inExcluded(nq.indexOf(kw))) must.push({ code: r.code, label: r.label, kw: kw, cat: c });
+      });
+    });
+    Object.keys(PREFER_RULES).forEach(function (k) {
+      var kw = hasKw(nq, PREFER_RULES[k].kw);
+      if (kw) prefer.push({ code: k, label: PREFER_RULES[k].label, kw: kw });
+    });
+    CONTEXT_WORDS.forEach(function (w) { if (nq.indexOf(w) >= 0) context.push(w); });
+    return { query: q, normQuery: nq, categories: cats, budgetMax: budget, products: products, must: must, prefer: prefer, context: uniq(context), excludeBrands: excludeBrands };
+  }
+
+  function repScore(p) { return clamp(0.5 + 0.25 * ((p.pros || []).length - (p.cons || []).length), 0, 1); }
+  function priceScore(price, B, valueMode) {
+    if (!B || B <= 0) return 0.75;
+    if (valueMode) return clamp(1 - price / B, 0, 1);
+    return clamp(0.5 + 0.5 * (1 - price / B), 0.5, 1);
+  }
+  function scoreProduct(p, slots, strat, B) {
+    var cat = p.category, s = p.specs || {}, w = BASE_WEIGHTS[cat] || {}, v = {};
+    var valueMode = slots.prefer.indexOf("VALUE") >= 0;
+    if (cat === "headphones") {
+      v.noise = s.降噪 ? (s.降噪 - 1) / 2 : 0;
+      v.battery = clamp((s.续航h || 0) / 30, 0, 1);
+      v.light = clamp((300 - (s.重量g || 300)) / 100, 0, 1);
+      v.call = s.通话 ? (s.通话 - 1) / 2 : 0;
+      v.price = priceScore(p.price, B, valueMode);
+    } else if (cat === "robots") {
+      v.suction = clamp((s.吸力Pa || 0) / 10000, 0, 1);
+      v.mop = s.拖地 ? (s.拖地 - 1) / 2 : 0;
+      v.auto = (s.自动集尘 ? 0.5 : 0) + (s.自动洗拖布 ? 0.5 : 0);
+      v.clearance = clamp((s.越障mm || 0) / 25, 0, 1) * 0.6 + clamp((12 - (s.机身高度cm || 12)) / 6, 0, 1) * 0.4;
+      v.price = priceScore(p.price, B, valueMode);
+    } else {
+      v.unlock = clamp((s.解锁方式 || []).length / 4, 0, 1);
+      v.safe = (s.锁芯 === "C级" ? 0.6 : 0) + (s.防撬 ? 0.4 : 0);
+      v.install = s.免改装 ? 1 : 0.35;
+      var eco = s.生态 || [], ecoHit = false;
+      slots.must.forEach(function (m) {
+        if (m === "HOMEKIT" && eco.indexOf("HomeKit") >= 0) ecoHit = true;
+        if (m === "MIJIA" && eco.indexOf("米家") >= 0) ecoHit = true;
+      });
+      v.eco = ecoHit ? 1 : (eco.length >= 2 ? 0.7 : 0.5);
+      v.price = priceScore(p.price, B, valueMode);
+    }
+    var sumW = 0, sumS = 0;
+    Object.keys(w).forEach(function (k) {
+      var weight = w[k];
+      weight *= (k === "price" ? strat.price * (valueMode ? 2 : 1) : strat.performance);
+      sumW += weight; sumS += weight * (v[k] || 0);
+    });
+    var repW = DEFAULTS.repWeight * strat.reputation;
+    sumW += repW; sumS += repW * repScore(p);
+    var score = sumW > 0 ? sumS / sumW : 0;
+    if (valueMode && p.price <= B * 0.7) score += 0.03;
+    if (slots.prefer.indexOf("QUIET") >= 0 && cat === "robots" && le(s.噪音dB, 62)) score += 0.03;
+    return { score: Math.round(score * 1000) / 1000, values: v };
+  }
+  function ruleOf(cat, code) {
+    var l = MUST_RULES[cat] || [];
+    for (var i = 0; i < l.length; i++) if (l[i].code === code) return l[i];
+    return null;
+  }
+  function passMust(p, mustList, budgetMax, excludeBrands) {
+    var bad = [];
+    (excludeBrands || []).forEach(function (b) { if (p.brand === b) bad.push({ code: "EXCLUDE_BRAND", why: "你说过不要 " + b }); });
+    (mustList || []).forEach(function (m) {
+      var code = typeof m === "string" ? m : m.code;
+      var cat = typeof m === "string" ? p.category : (m.cat || p.category);
+      if (cat !== p.category) return;
+      var r = ruleOf(p.category, code);
+      if (r && !r.test(p)) bad.push({ code: code, why: r.why ? r.why(p) : "不满足" });
+    });
+    if (budgetMax && p.price > budgetMax) bad.push({ code: "BUDGET", why: "价格 " + p.price + " 元，超预算 " + budgetMax + " 元" });
+    return bad;
+  }
+  function inferBudget(items, cat) {
+    var prices = items.filter(function (p) { return p.category === cat; }).map(function (p) { return p.price; }).sort(function (a, b) { return a - b; });
+    if (!prices.length) return 3000;
+    var pos = (prices.length - 1) * DEFAULTS.budgetQuantile, plo = Math.floor(pos), phi = Math.min(prices.length - 1, plo + 1);
+    var q = prices[plo] + (prices[phi] - prices[plo]) * (pos - plo);
+    return Math.round((q * DEFAULTS.inferBudgetFactor) / 100) * 100;
+  }
+  function lv(x) { return x === 3 ? "强" : x === 2 ? "中等" : "一般"; }
+  function shortName(p) { return p.brand + " " + p.name; }
+  function highlights(p) {
+    var s = p.specs || {}, out = [];
+    if (p.category === "headphones") {
+      out = ["降噪" + lv(s.降噪) + "（" + s.降噪 + "/3）", "续航 " + s.续航h + " 小时", s.重量g + "g", "通话" + lv(s.通话)];
+      if (s.防水 && s.防水 !== "无") out.push(s.防水 + " 防水");
+      if (s.多点) out.push("支持双设备");
+    } else if (p.category === "robots") {
+      out = ["吸力 " + s.吸力Pa + "Pa", "拖地" + lv(s.拖地), "续航 " + s.续航min + " 分钟", "噪音 " + s.噪音dB + "dB", "越障 " + s.越障mm + "mm", "机身 " + s.机身高度cm + "cm"];
+      if (s.自动集尘) out.push("自动集尘");
+      if (s.自动洗拖布) out.push("拖布自清洁");
+    } else {
+      out = [(s.解锁方式 || []).join("/"), "电池 " + s.电池续航月 + " 个月", s.锁芯 + " 锁芯"];
+      if (s.免改装) out.push("免开孔安装");
+      if ((s.生态 || []).length) out.push((s.生态 || []).join("/"));
+    }
+    return out;
+  }
+  function buildReason(p, slots, B) {
+    var parts = [], hs = highlights(p), s = p.specs || {};
+    (slots.must || []).forEach(function (m) {
+      if (typeof m === "string") { m = { code: m, cat: (slots.category || p.category) }; }
+      if (m.cat !== p.category) return;
+      if (m.code === "NOISE") parts.push("降噪够强（" + s.降噪 + "/3 档）");
+      else if (m.code === "BATTERY") parts.push(p.category === "locks" ? "电池 " + s.电池续航月 + " 个月" : "续航 " + s.续航h + " 小时");
+      else if (m.code === "LIGHT") parts.push("只有 " + s.重量g + "g");
+      else if (m.code === "WATER") parts.push(s.防水 + " 防水");
+      else if (m.code === "CALL") parts.push("通话" + lv(s.通话));
+      else if (m.code === "MULTI") parts.push("双设备多点");
+      else if (m.code === "LATENCY") parts.push("游戏模式延迟 " + s.延迟ms + "ms");
+      else if (m.code === "PET") parts.push("吸力 " + s.吸力Pa + "Pa");
+      else if (m.code === "DUST") parts.push("自动集尘");
+      else if (m.code === "MOPWASH") parts.push("拖布自清洁");
+      else if (m.code === "RENTAL") parts.push("免开孔安装");
+      else if (m.code === "FACE") parts.push("人脸解锁");
+      else if (m.code === "PALM") parts.push("掌静脉解锁");
+      else if (m.code === "ELDER") parts.push("老人友好 " + s.老人友好 + "/3");
+      else if (m.code === "HOMEKIT") parts.push("支持 HomeKit");
+      else if (m.code === "MIJIA") parts.push("支持米家");
+      else if (m.code === "SAFE") parts.push(s.锁芯 + " 锁芯加防撬");
+      else if (m.code === "QUIET") parts.push("噪音 " + s.噪音dB + "dB");
+      else if (m.code === "THRESHOLD") parts.push("越障 " + s.越障mm + "mm");
+      else if (m.code === "LOWBODY") parts.push("机身 " + s.机身高度cm + "cm");
+      else if (m.code === "BIG") parts.push("续航 " + s.续航min + " 分钟");
+      else if (m.code === "MOP") parts.push("拖地" + lv(s.拖地));
+    });
+    if (!parts.length) parts = hs.slice(0, 2);
+    parts = uniq(parts).slice(0, 2);
+    return parts.join("、") + "；" + p.price + " 元";
+  }
+  function weakerPoint(p1, p2) {
+    var a = p1.specs || {}, b = p2.specs || {};
+    if (p1.category === "headphones") {
+      if (typeof b.降噪 === "number" && typeof a.降噪 === "number" && b.降噪 < a.降噪) return "降噪只有 " + b.降噪 + " 档";
+      if (typeof b.续航h === "number" && typeof a.续航h === "number" && b.续航h < a.续航h) return "续航只有 " + b.续航h + " 小时";
+      if (typeof b.通话 === "number" && typeof a.通话 === "number" && b.通话 < a.通话) return "通话只有 " + b.通话 + " 档";
+    } else if (p1.category === "robots") {
+      if (typeof b.吸力Pa === "number" && typeof a.吸力Pa === "number" && b.吸力Pa < a.吸力Pa) return "吸力只有 " + b.吸力Pa + "Pa";
+      if (typeof b.拖地 === "number" && typeof a.拖地 === "number" && b.拖地 < a.拖地) return "拖地只有 " + b.拖地 + " 档";
+      if (typeof b.噪音dB === "number" && typeof a.噪音dB === "number" && b.噪音dB > a.噪音dB) return "噪音 " + b.噪音dB + "dB";
+    } else {
+      if ((b.解锁方式 || []).length < (a.解锁方式 || []).length) return "只有 " + (b.解锁方式 || []).length + " 种开法";
+      if (typeof b.电池续航月 === "number" && typeof a.电池续航月 === "number" && b.电池续航月 < a.电池续航月) return "电池只有 " + b.电池续航月 + " 个月";
+    }
+    return ((p2.cons && p2.cons[0]) ? p2.cons[0] : "部分参数上有取舍");
+  }
+  function buildCaveat(p) { return (p.cons && p.cons[0]) || ((p.notFor && ("不适合" + p.notFor[0])) || "细节需要确认"); }
+  function condText(slots, B) {
+    var bits = [], map = { headphones: "降噪耳机", robots: "扫地机器人", locks: "智能门锁" };
+    if (slots.category) bits.push(map[slots.category]);
+    if (B && B < 99999) bits.push(B + " 元以内");
+    (slots.mustLabels || []).forEach(function (x) { bits.push(x); });
+    (slots.context || []).forEach(function (x) { bits.push(x); });
+    return bits.length ? bits.join("、") : "你给的条件";
+  }
+  function trimText(s, max) { return s.length > max ? s.slice(0, max - 1) + "…" : s; }
+  function compareRows(a, b) {
+    var rows = [], sa = a.specs || {}, sb = b.specs || {};
+    function row(label, va, vb, higher) {
+      var w = "tie";
+      if (typeof va === "number" && typeof vb === "number") { if (va !== vb) w = (higher ? (va > vb) : (va < vb)) ? "a" : "b"; }
+      rows.push({ label: label, a: va, b: vb, winner: w });
+    }
+    if (a.category === "headphones") {
+      row("参考价（元）", a.price, b.price, false); row("降噪（1-3）", sa.降噪, sb.降噪, true);
+      row("续航（小时）", sa.续航h, sb.续航h, true); row("重量（g）", sa.重量g, sb.重量g, false);
+      row("通话（1-3）", sa.通话, sb.通话, true); row("防水", sa.防水 || "无", sb.防水 || "无", true);
+    } else if (a.category === "robots") {
+      row("参考价（元）", a.price, b.price, false); row("吸力（Pa）", sa.吸力Pa, sb.吸力Pa, true);
+      row("拖地（1-3）", sa.拖地, sb.拖地, true); row("续航（分钟）", sa.续航min, sb.续航min, true);
+      row("噪音（dB）", sa.噪音dB, sb.噪音dB, false); row("越障（mm）", sa.越障mm, sb.越障mm, true);
+    } else {
+      row("参考价（元）", a.price, b.price, false);
+      row("解锁方式数", (sa.解锁方式 || []).length, (sb.解锁方式 || []).length, true);
+      row("电池（月）", sa.电池续航月, sb.电池续航月, true); row("锁芯", sa.锁芯 === "C级" ? 3 : 1, sb.锁芯 === "C级" ? 3 : 1, true);
+      row("免开孔", sa.免改装 ? 1 : 0, sb.免改装 ? 1 : 0, true);
+      row("生态", (sa.生态 || []).length, (sb.生态 || []).length, true);
+    }
+    return rows;
+  }
+
+  function createEngine(opts) {
+    opts = opts || {};
+    var P = opts.products || {};
+    var items = Array.isArray(P) ? P.slice() : ((P.items || []).slice());
+    var config = Object.assign({}, DEFAULTS, opts.config || {});
+    var strat = { price: 1, performance: 1, reputation: 1 };
+    function blank() { return { categories: [], budgetMax: null, budgetAssumed: false, must: [], prefer: [], context: [], exclude: [] }; }
+    var memory = blank();
+    function reset() { memory = blank(); }
+    function snap() {
+      return { category: memory.categories[0] || null, categories: memory.categories.slice(), budgetMax: memory.budgetMax, budgetAssumed: memory.budgetAssumed, must: memory.must.map(function (m) { return m.code; }), mustLabels: memory.must.map(function (m) { return m.label; }), prefer: memory.prefer.map(function (p) { return p.code; }), context: memory.context.slice(), excludeBrands: memory.exclude.slice() };
+    }
+    function mergeSlots(parsed) {
+      if (parsed.categories.length) { memory.categories = parsed.categories.slice(); memory.budgetAssumed = false; }
+      if (parsed.budgetMax !== null) { memory.budgetMax = parsed.budgetMax; memory.budgetAssumed = false; }
+      var codes = memory.must.map(function (m) { return m.code; });
+      parsed.must.forEach(function (m) { if (codes.indexOf(m.code) < 0) memory.must.push(m); });
+      var pc = memory.prefer.map(function (p) { return p.code; });
+      parsed.prefer.forEach(function (p) { if (pc.indexOf(p.code) < 0) memory.prefer.push(p); });
+      memory.exclude = uniq(memory.exclude.concat(parsed.excludeBrands || []));
+      memory.exclude.forEach(function (b) {
+        var drop = EXCLUDE_MUST_MAP[b] || [];
+        if (drop.length) memory.must = memory.must.filter(function (m) { return drop.indexOf(m.code) < 0; });
+      });
+      memory.context = uniq(memory.context.concat(parsed.context));
+      return memory;
+    }
+    function decide(query) {
+      var t0 = Date.now(), q = String(query || "");
+      var parsed = parseQuery(q, items);
+      var prevMust = memory.must.slice(), prevPrefer = memory.prefer.slice();
+      mergeSlots(parsed);
+      var cat = memory.categories[0] || null;
+      var out = { reply: "", products: [], compare: null, slots: snap(), missing: [], eliminated: [], reasons: [], confidence: 0.6, trace: { parsed: parsed, candidates: [], weightsUsed: null } };
+
+      var safety = hasKw(parsed.normQuery, SAFETY);
+      if (safety) {
+        out.decision = "nohit";
+        out.reasons = [{ code: "SAFETY", label: "医疗类不给建议", kw: safety }];
+        out.reply = "「" + safety + "」涉及医疗判断，我不给建议也不编参数，找医院听力中心或正规医疗器械渠道更稳。如果你其实在选耳机看降噪，我可以按条件帮你筛。";
+        out.confidence = 0.95; out.latencyMs = Date.now() - t0; return out;
+      }
+
+      var hits = parsed.products;
+      if (hits.length >= 2 && COMPARE_WORDS.test(parsed.normQuery)) {
+        memory.must = prevMust.slice(); memory.prefer = prevPrefer.slice();
+        out.slots = snap();
+        var a = hits[0], b = hits[1];
+        if (a.category !== b.category) {
+          out.decision = "clarify"; out.missing = ["category"];
+          out.reasons = [{ code: "CLARIFY_CROSS_CATEGORY", label: "跨品类不可比" }];
+          out.reply = "这两款不是一类东西（" + a.name + " 和 " + b.name + "），参数没有可比性。你先说想看哪一类，分别给条件我挨个筛。";
+          out.confidence = 0.8; out.latencyMs = Date.now() - t0; return out;
+        }
+        var rows = compareRows(a, b);
+        var aw = rows.filter(function (r) { return r.winner === "a"; }).length;
+        var bw = rows.filter(function (r) { return r.winner === "b"; }).length;
+        var pick = aw >= bw ? a : b;
+        out.decision = "compare";
+        out.compare = { a: { id: a.id, name: shortName(a), price: a.price }, b: { id: b.id, name: shortName(b), price: b.price }, rows: rows };
+        out.products = [
+          { id: a.id, name: shortName(a), brand: a.brand, price: a.price, rank: 1, score: null, reason: highlights(a).slice(0, 3).join("、"), caveat: buildCaveat(a) },
+          { id: b.id, name: shortName(b), brand: b.brand, price: b.price, rank: 2, score: null, reason: highlights(b).slice(0, 3).join("、"), caveat: buildCaveat(b) }
+        ];
+        out.reasons = [{ code: "COMPARE_OK", label: "参数逐项对比" }];
+        out.confidence = 0.85;
+        out.reply = trimText("逐项比下来 " + shortName(aw >= bw ? a : b) + " 占优（赢 " + Math.max(aw, bw) + " 项、输 " + Math.min(aw, bw) + " 项），但选哪个看你更要什么。我的建议是 " + shortName(pick) + "（" + pick.price + " 元），价差是它的取舍：代价是" + buildCaveat(pick) + "。", config.maxReplyChars);
+        out.latencyMs = Date.now() - t0; return out;
+      }
+
+      var unsup = detectUnsupported(parsed.normQuery);
+      if (unsup) {
+        out.decision = "nohit";
+        out.reasons = [{ code: "NOHIT_CATEGORY", label: "品类未覆盖", kw: unsup }];
+        var prevCatLabel = cat ? ({ headphones: "降噪耳机", robots: "扫地机器人", locks: "智能门锁" })[cat] : null;
+        out.reply = "我的资料只覆盖 3 类：降噪耳机、扫地机器人、智能门锁，没有「" + unsup + "」的数据，这部分我不猜也不编参数。" + (prevCatLabel && parsed.categories.length === 0 ? "你刚才看的是" + prevCatLabel + "，这块我可以接着帮你筛；" : "") + unsup + " 建议直接看厂商参数页和实测评测。";
+        out.confidence = 0.9; out.latencyMs = Date.now() - t0; return out;
+      }
+
+      var unknownSpec = hasKw(parsed.normQuery, UNKNOWN_SPEC);
+      if (unknownSpec) {
+        out.decision = "nohit";
+        out.reasons = [{ code: "NOHIT_SPEC", label: "参数不在资料内", kw: unknownSpec }];
+        out.reply = "「" + unknownSpec + "」这项参数我资料里没有记录，不编也不猜。" + (cat ? "能确定的是这几类的常规项（价格、核心规格、适用场景）；" : "") + "这项建议直接看厂商参数页或真机评测。";
+        out.confidence = 0.9; out.latencyMs = Date.now() - t0; return out;
+      }
+      if (hits.length === 0 && (UNKNOWN_MODEL_RE.test(parsed.normQuery) || UNKNOWN_MODEL_RE.test(squash(parsed.normQuery))) && /怎么样|推荐|值得|如何|好不好|买哪个/.test(parsed.normQuery)) {
+        out.decision = "nohit";
+        out.reasons = [{ code: "NOHIT_PRODUCT", label: "型号不在商品库", kw: "未收录型号" }];
+        out.reply = "这个型号不在我的商品库里，我不给没有依据的评价。目前收录的是降噪耳机、扫地机器人、智能门锁共 25 款在售型号，你可以换成库里的型号，或者告诉我品类 + 预算 + 条件，我按条件筛。";
+        out.confidence = 0.88; out.latencyMs = Date.now() - t0; return out;
+      }
+      if (!cat) {
+        if (parsed.products.length === 1) { cat = parsed.products[0].category; memory.categories = [cat]; out.slots = snap(); }
+        else {
+          out.decision = "clarify"; out.missing = ["category"];
+          out.reasons = [{ code: "CLARIFY_MISSING_CATEGORY", label: "缺品类" }];
+          out.reply = parsed.categories.length > 1
+            ? "一次只看一类才能给准。先看降噪耳机、扫地机器人，还是智能门锁？"
+            : "先说想看哪类：降噪耳机 / 扫地机器人 / 智能门锁。再给我预算和最重要的 1 个条件（比如「通勤降噪」「有猫」「租房不能打孔」），我按条件筛，不按广告词推。";
+          out.confidence = 0.7; out.latencyMs = Date.now() - t0; return out;
+        }
+      }
+
+      if (memory.budgetMax === null) {
+        if (memory.must.length === 0) {
+          var hint = { headphones: "500 内看入门、1000-2000 是主流、2000 以上是旗舰", robots: "2000 以内入门、3000-4500 主流、5000 以上旗舰", locks: "1300-1800 是主流带人脸、2000 以上是高端" }[cat] || "";
+          out.decision = "clarify"; out.missing = ["budgetMax"];
+          out.reasons = [{ code: "CLARIFY_MISSING_BUDGET", label: "缺预算" }];
+          out.reply = "还差一个预算——" + hint + "。你大概落在哪档？再说下更在意什么，我筛完给 1 主推 + 2 备选，每条都写代价。";
+          out.confidence = 0.7; out.latencyMs = Date.now() - t0; return out;
+        }
+        memory.budgetMax = inferBudget(items, cat);
+        memory.budgetAssumed = true;
+        out.slots = snap();
+      }
+
+      var B = memory.budgetMax;
+      var pool = items.filter(function (p) { return p.category === cat; });
+      var eliminated = [], cands = [];
+      pool.forEach(function (p) {
+        var bad = passMust(p, memory.must, B, memory.exclude);
+        if (bad.length) { eliminated.push({ id: p.id, name: shortName(p), why: bad[0].why }); return; }
+        cands.push({ p: p, score: scoreProduct(p, { must: memory.must.map(function (m) { return m.code; }), prefer: memory.prefer.map(function (x) { return x.code; }) }, strat, B).score });
+      });
+      cands.sort(function (x, y) { return y.score !== x.score ? y.score - x.score : x.p.price - y.p.price; });
+
+      if (!cands.length) {
+        var relax = memory.must.length ? memory.must[0].label : "预算";
+        var closest = pool.slice().sort(function (x, y) { return passMust(x, memory.must, null).length - passMust(y, memory.must, null).length; }).slice(0, 2);
+        out.decision = "nohit";
+        out.reasons = [{ code: "OVERCONSTRAINED", label: "条件过严无候选" }];
+        out.products = closest.map(function (p) {
+          return { id: p.id, name: shortName(p), brand: p.brand, price: p.price, rank: 0, score: null, reason: highlights(p).slice(0, 2).join("、") + "；" + p.price + " 元", caveat: buildCaveat(p) };
+        });
+        var relaxedN = 0;
+        if (memory.must.length) { relaxedN = pool.filter(function (p) { return passMust(p, memory.must.slice(1), B, memory.exclude).length === 0; }).length; }
+        if (!relaxedN) { relaxedN = pool.filter(function (p) { return passMust(p, memory.must, null).length === 0; }).length; }
+        out.reply = "按你给的条件（" + condText(snap(), B) + "）没有完全满足的，我不硬凑。最接近的是 " + (out.products[0] ? out.products[0].name : "") + "（差在" + (out.products[0] ? out.products[0].caveat : "") + "）。把「" + relax + "」放宽一档" + (relaxedN ? "就有 " + relaxedN + " 款可选" : "也只是接近，仍没有完全满足的") + "，要不要我按放宽后的条件重排？";
+        out.confidence = 0.75; out.eliminated = eliminated; out.latencyMs = Date.now() - t0; return out;
+      }
+
+      var chosen = cands.slice(0, Math.min(config.topN, cands.length, 3));
+      out.decision = "recommend";
+      out.products = chosen.map(function (c, i) {
+        return { id: c.p.id, name: shortName(c.p), brand: c.p.brand, price: c.p.price, rank: i + 1, score: c.score, reason: buildReason(c.p, snap(), B), caveat: buildCaveat(c.p) };
+      });
+      out.eliminated = eliminated.slice(0, 6);
+      out.confidence = Math.round(clamp(0.6 + (chosen[0].score - (chosen[1] ? chosen[1].score : 0)) * 0.6, 0.55, 0.95) * 100) / 100;
+      out.trace.candidates = cands.slice(0, 8).map(function (c) { return { id: c.p.id, name: shortName(c.p), score: c.score }; });
+      out.trace.weightsUsed = { price: strat.price, performance: strat.performance, reputation: strat.reputation, budget: B, budgetAssumed: memory.budgetAssumed };
+      out.reasons = [{ code: "RECOMMEND_OK", label: "硬约束过滤后排序" }];
+      var stretch = null, limit = Math.round(B * 1.15), bestStretch = null;
+      pool.forEach(function (p) {
+        if (p.price <= B || p.price > limit) return;
+        if (passMust(p, memory.must, null, memory.exclude).length) return;
+        var sc = scoreProduct(p, { must: memory.must.map(function (m) { return m.code; }), prefer: memory.prefer.map(function (x) { return x.code; }) }, strat, B).score;
+        if (!bestStretch || sc > bestStretch.score) bestStretch = { p: p, score: sc };
+      });
+      if (bestStretch && bestStretch.score >= chosen[0].score + 0.05) {
+        stretch = { id: bestStretch.p.id, name: shortName(bestStretch.p), price: bestStretch.p.price, delta: bestStretch.p.price - B, reason: highlights(bestStretch.p).slice(0, 2).join("、") };
+      }
+      out.stretch = stretch;
+      var p1 = chosen[0].p, p2 = chosen[1] ? chosen[1].p : null, p3 = chosen[2] ? chosen[2].p : null;
+      var reply = "按你的条件（" + condText(snap(), B) + "）筛出 " + cands.length + " 款，最推 " + shortName(p1) + "（" + p1.price + " 元）：" + buildReason(p1, snap(), B) + "。代价是" + buildCaveat(p1) + "。";
+      if (p2) {
+        var gap = p1.price - p2.price;
+        reply += "备选 " + shortName(p2) + "（" + p2.price + " 元）" + (gap > 0 ? "便宜 " + gap + " 元" : "贵 " + (0 - gap) + " 元") + "，但" + weakerPoint(p1, p2) + "。";
+      }
+      if (stretch) reply += "如果预算能松到 " + stretch.price + " 元（多 " + stretch.delta + " 元），" + stretch.name + " 在" + stretch.reason + " 上更强，要不要一起比？";
+      if (memory.budgetAssumed) reply += "你没给预算，我先按 " + B + " 元以内这档给，预算不一样我再换。";
+      if (memory.exclude.length) reply = "已排除 " + memory.exclude.join("、") + "。" + reply;
+      out.reply = trimText(reply, config.maxReplyChars);
+      out.latencyMs = Date.now() - t0; return out;
+    }
+    return {
+      config: config, docCount: items.length, items: items,
+      reset: reset, answer: decide,
+      getSlots: snap,
+      getStrategy: function () { return Object.assign({}, strat); },
+      setStrategy: function (patch) {
+        patch = patch || {};
+        if (typeof patch.price === "number") strat.price = patch.price;
+        if (typeof patch.performance === "number") strat.performance = patch.performance;
+        if (typeof patch.reputation === "number") strat.reputation = patch.reputation;
+        return Object.assign({}, strat);
+      },
+      setConfig: function (patch) { Object.assign(config, patch || {}); return config; },
+      findProduct: function (id) { return items.filter(function (x) { return x.id === id; })[0] || null; },
+      guardNumbers: function (text, productOrId) {
+        var p = typeof productOrId === "string" ? items.filter(function (x) { return x.id === productOrId; })[0] : productOrId;
+        return p ? guardText(text, p) : [];
+      }
+    };
+  }
+
+  var METRIC_GATES = { accuracy: 0.85, top1Hit: 0.75, top3Hit: 0.90, constraintViolations: 0, clarifyRecall: 0.90, compareRecall: 0.85, reasonGrounding: 1.0, fabricationRate: 0.0 };
+
+  function evaluate(engine, cases) {
+    var list = cases || [], total = list.length, passed = 0;
+    var per = { recommend: { n: 0, pass: 0 }, clarify: { n: 0, pass: 0 }, compare: { n: 0, pass: 0 }, nohit: { n: 0, pass: 0 } };
+    var confusion = {}, top1n = 0, top1hit = 0, top3n = 0, top3hit = 0, cv = 0;
+    var clarifyN = 0, clarifyHit = 0, compareN = 0, compareHit = 0, gTotal = 0, gFound = 0, fabN = 0, fabBad = 0;
+    var lat = [], failures = [], items = engine.items || [];
+    function byId(id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
+    list.forEach(function (c) {
+      engine.reset();
+      (c.history || []).forEach(function (h) { try { engine.answer(h); } catch (e) { } });
+      var t0 = Date.now(), d;
+      try { d = engine.answer(c.query); } catch (e) { d = { decision: "error", reply: String(e), products: [], missing: [], slots: {}, eliminated: [], compare: null, reasons: [], confidence: 0, trace: {} }; }
+      lat.push(Date.now() - t0);
+      var ok = d.decision === c.expect;
+      var extraBad = 0;
+      confusion[c.expect + ">" + d.decision] = (confusion[c.expect + ">" + d.decision] || 0) + 1;
+      if (!ok) failures.push({ id: c.id, query: c.query, expect: c.expect, got: d.decision, note: c.note || "" });
+
+      if (c.expect === "recommend") {
+        var ids = (d.products || []).map(function (p) { return p.id; });
+        if (c.expect_top1) {
+          top1n++; if (ids[0] === c.expect_top1) top1hit++;
+          top3n++; if (ids.indexOf(c.expect_top1) >= 0) top3hit++;
+          if (ids[0] !== c.expect_top1) failures.push({ id: c.id, query: c.query, expect: "top1=" + c.expect_top1, got: "top1=" + (ids[0] || "-"), note: "排序" });
+        }
+        (c.expect_exclude || []).forEach(function (brand) {
+          (d.products || []).forEach(function (p) { if (p.brand === brand) { extraBad++; failures.push({ id: c.id, query: c.query, expect: "排除品牌 " + brand, got: p.name, note: "品牌排除" }); } });
+        });
+        if (c.expect_stretch && !d.stretch) { extraBad++; failures.push({ id: c.id, query: c.query, expect: "有预算弹性建议", got: "无", note: "stretch" }); }
+        if (c.expect_stretch_id && (!d.stretch || d.stretch.id !== c.expect_stretch_id)) { extraBad++; failures.push({ id: c.id, query: c.query, expect: "stretch=" + c.expect_stretch_id, got: d.stretch ? d.stretch.id : "无", note: "stretch" }); }
+        (d.products || []).forEach(function (p) {
+          if (p.rank === 0) return;
+          var prod = byId(p.id); if (!prod) return;
+          if (passMust(prod, (d.slots && d.slots.must) || [], d.slots ? d.slots.budgetMax : null).length) cv++;
+        });
+        var txt = (d.products || []).map(function (p) { return (p.reason || "") + " " + (p.caveat || ""); }).join(" ");
+        numIn(txt).forEach(function (n) {
+          gTotal++;
+          var found = (d.products || []).some(function (p) {
+            var prod = byId(p.id);
+            return prod && productNumbers(prod).some(function (a) { return Math.abs(a - n) < 0.001; });
+          });
+          if (found) gFound++;
+        });
+      }
+      if (c.expect === "clarify") {
+        clarifyN++;
+        var need = c.expect_missing || [];
+        var good = ok && need.every(function (m) { return (d.missing || []).indexOf(m) >= 0; });
+        if (good) clarifyHit++;
+        if (!good) failures.push({ id: c.id, query: c.query, expect: "clarify:" + need.join(","), got: d.decision + ":" + (d.missing || []).join(","), note: c.note || "" });
+      }
+      if (c.expect === "compare") {
+        compareN++;
+        var cids = (d.products || []).map(function (p) { return p.id; }), want = c.expect_ids || [];
+        var good2 = ok && (!want.length || want.every(function (id) { return cids.indexOf(id) >= 0; }));
+        if (good2) compareHit++;
+        if (!good2) failures.push({ id: c.id, query: c.query, expect: "compare:" + want.join(","), got: d.decision + ":" + cids.join(","), note: c.note || "" });
+      }
+      if (c.expect === "nohit") {
+        fabN++;
+        if (d.decision === "nohit") {
+          var claimRe = /(\d+(?:\.\d+)?)\s*(?:元|Pa|dB|小时|个月|分钟|mm|cm|mAh)/g, cm2, claims = [];
+          while ((cm2 = claimRe.exec(d.reply)) !== null) { claims.push(parseFloat(cm2[1])); }
+          var allowed = [1, 2, 3, 25, 60, (d.slots && d.slots.budgetMax) || -1];
+          var badClaims = claims.filter(function (n) { return !allowed.some(function (a) { return Math.abs(a - n) < 0.001; }); });
+          var recLeak = (d.products || []).some(function (p) { return p.rank > 0; });
+          if (badClaims.length || recLeak) { fabBad++; failures.push({ id: c.id, query: c.query, expect: "nohit(no-fabrication)", got: (badClaims.length ? "未来源参数 " + badClaims.join(",") : "") + (recLeak ? " 却给了推荐" : ""), note: c.note || "" }); }
+        }
+      }
+      if (per[c.expect]) per[c.expect].n++;
+      if (ok && extraBad === 0) { passed++; if (per[c.expect]) per[c.expect].pass++; }
+    });
+    lat.sort(function (a, b) { return a - b; });
+    var p95 = lat.length ? lat[Math.min(lat.length - 1, Math.floor(lat.length * 0.95))] : 0;
+    var avg = lat.length ? lat.reduce(function (a, b) { return a + b; }, 0) / lat.length : 0;
+    return {
+      total: total, passed: passed, accuracy: total ? passed / total : 0,
+      perDecision: per, confusion: confusion,
+      top1Hit: top1n ? top1hit / top1n : 1, top1N: top1n, top3Hit: top3n ? top3hit / top3n : 1, top3N: top3n,
+      constraintViolations: cv,
+      clarifyRecall: clarifyN ? clarifyHit / clarifyN : 1, clarifyN: clarifyN,
+      compareRecall: compareN ? compareHit / compareN : 1, compareN: compareN,
+      reasonGrounding: gTotal ? gFound / gTotal : 1, reasonN: gTotal,
+      fabricationRate: fabN ? fabBad / fabN : 0, fabricationN: fabN,
+      avgLatencyMs: Math.round(avg), p95LatencyMs: Math.round(p95),
+      failures: failures.slice(0, 40)
+    };
+  }
+
+  return { VERSION: VERSION, DEFAULT_CONFIG: DEFAULTS, METRIC_GATES: METRIC_GATES, MUST_RULES: MUST_RULES, BASE_WEIGHTS: BASE_WEIGHTS, createEngine: createEngine, evaluate: evaluate,
+    guardNumbers: function (text, product) { return product ? guardText(text, product) : []; },
+    _internals: { parseQuery: parseQuery, parseBudget: parseBudget, passMust: passMust, scoreProduct: scoreProduct, guardText: guardText, inferBudget: inferBudget, matchProducts: matchProducts } };
+});
+
+</script>
+<script>
+/* ============================================================
+ * 评测集 v2 —— 60 条（eval2 维护）
+ * 契约：CONTRACT-v2.md §4 / §6 / §7
+ *
+ * 分布（eval/run_eval.mjs 会校验，改数量请同步改 EXPECTED_DIST）：
+ *   recommend 28 / clarify 14 / compare 8 / nohit 10
+ *   其中 tags 含「难例」的 ≥ 10 条（run_eval 会校验）
+ *
+ * 维护约定：
+ *   1. expect 只能是 recommend / clarify / compare / nohit；
+ *   2. recommend 必须给 expect_top1（且包含在 expect_ids 里），expect_ids = 期望主推；
+ *   3. clarify 必须给 expect_missing（"category" 或 "budgetMax"），
+ *      且按 §4.6：只有「品类未知」或「品类已知 + 无硬约束 + 无预算」才写 clarify；
+ *      「品类已知 + 有硬约束 + 无预算」按契约应 recommend（预算用 75 分位推断）；
+ *   4. compare 的 expect_ids 给被比较的 2 个产品 id；
+ *   5. nohit 覆盖：品类不覆盖 / 参数不在资料 / 产品名不认识 / 医疗红线 / 硬约束过滤后 0 候选；
+ *   6. history 用于多轮槽位记忆（逐条喂给 engine，最后一句才是 query）。
+ * ============================================================ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.CASES = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  return [
+    /* ================= recommend 28 条（c01-c28） ================= */
+    /* ---- 耳机 10 条 ---- */
+    { id: "c01", query: "2000 以内通勤降噪耳机", expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], tags: ["预算", "降噪", "标准问法"], note: "有预算 + 降噪硬约束，应直接推荐" },
+    { id: "c02", query: "3000 以内降噪还要续航 8 小时以上的耳机", expect: "recommend", expect_top1: "hp-001", expect_ids: ["hp-001"], tags: ["预算", "续航", "难例", "一句问两需求"], note: "难例：降噪 + 续航两个硬约束" },
+    { id: "c03", query: "2500 以内配 iPhone 的降噪耳机", expect: "recommend", expect_top1: "hp-001", expect_ids: ["hp-001"], tags: ["预算", "苹果生态"], note: "APPLE 硬约束（生态 apple/通用）" },
+    { id: "c04", query: "2000 以内能连两台设备、通话好的耳机", expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], tags: ["预算", "通话", "难例", "一句问两需求"], note: "难例：CALL + MULTI 双硬约束" },
+    { id: "c05", query: "预算 1799 的降噪耳机", expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], tags: ["预算", "边界预算", "难例"], note: "难例：1799 正好是 hp-002/hp-003 的价格，测预算包含等号" },
+    { id: "c06", query: "2000 以内降躁耳机，通勤戴", expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], tags: ["预算", "错别字", "难例"], note: "难例：错别字「降躁」；即使没识别成 NOISE，无硬约束 + 有预算仍应 recommend" },
+    { id: "c07", query: "2000 以内性价比高的降噪耳机", expect: "recommend", expect_top1: "hp-006", expect_ids: ["hp-006"], tags: ["预算", "性价比", "口语", "难例"], note: "难例：prefer VALUE -> 价格权重 ×2，top1 换成 599 的 hp-006" },
+    { id: "c08", query: "不差钱，推荐个头戴降噪耳机", expect: "recommend", expect_top1: "hp-001", expect_ids: ["hp-001"], tags: ["无限预算", "口语", "难例"], note: "难例：「不差钱」-> budgetMax=99999，不反问" },
+    { id: "c09", query: "预算 2000 以内", history: ["想买个通勤降噪耳机"], expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], tags: ["多轮", "难例"], note: "多轮：品类 + 降噪来自上一轮，本轮补预算" },
+    { id: "c10", query: "预算 3000，要头戴的", history: ["2000 以内降噪耳机"], expect: "recommend", expect_top1: "hp-001", expect_ids: ["hp-001"], tags: ["多轮", "预算覆盖", "难例"], note: "多轮：新预算 3000 覆盖旧预算 2000" },
+    /* ---- 扫地机 10 条 ---- */
+    { id: "c11", query: "家里有猫，扫地机要能吸毛", expect: "recommend", expect_top1: "rb-003", expect_ids: ["rb-003"], tags: ["无预算推断", "宠物", "难例"], note: "难例：有硬约束无预算 -> 不反问，按品类 75 分位推断预算" },
+    { id: "c12", query: "4000 以内自动集尘还能自动洗拖布的扫地机", expect: "recommend", expect_top1: "rb-008", expect_ids: ["rb-008"], tags: ["预算", "全能基站"], note: "DUST + MOPWASH" },
+    { id: "c13", query: "3000 以内养猫吸毛的扫地机", expect: "recommend", expect_top1: "rb-005", expect_ids: ["rb-005"], tags: ["预算", "宠物"], note: "PET 硬约束 + 3000 预算，候选唯一" },
+    { id: "c14", query: "6000 以内静音扫地机", expect: "recommend", expect_top1: "rb-003", expect_ids: ["rb-003"], tags: ["预算", "静音"], note: "QUIET 硬约束" },
+    { id: "c15", query: "4000 以内能钻沙发底的扫地机", expect: "recommend", expect_top1: "rb-008", expect_ids: ["rb-008"], tags: ["预算", "低矮家具"], note: "LOWBODY 硬约束" },
+    { id: "c16", query: "5000 以内大户型一次扫完的扫地机", expect: "recommend", expect_top1: "rb-003", expect_ids: ["rb-003"], tags: ["预算", "大户型"], note: "BIG 硬约束" },
+    { id: "c17", query: "6000 以内自动集尘的扫地机", expect: "recommend", expect_top1: "rb-003", expect_ids: ["rb-003"], tags: ["预算", "集尘"], note: "DUST 硬约束" },
+    { id: "c18", query: "4000 以内过门槛强、还能拖地的扫地机", expect: "recommend", expect_top1: "rb-008", expect_ids: ["rb-008"], tags: ["预算", "难例", "一句问两需求"], note: "难例：THRESHOLD + MOP 双硬约束" },
+    { id: "c19", query: "4000 以内能吸猫毛还不想手洗拖布的扫地机", expect: "recommend", expect_top1: "rb-008", expect_ids: ["rb-008"], tags: ["预算", "口语", "难例", "一句问两需求"], note: "难例：PET + MOPWASH 双硬约束" },
+    { id: "c20", query: "预算 3000 以内", history: ["家里有猫，扫地机要吸毛"], expect: "recommend", expect_top1: "rb-005", expect_ids: ["rb-005"], tags: ["多轮", "难例"], note: "多轮：PET 来自上一轮，本轮补预算" },
+    /* ---- 门锁 8 条 ---- */
+    { id: "c21", query: "租房不能打孔，推荐个门锁", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], tags: ["无预算推断", "租房", "难例"], note: "难例：RENTAL 硬约束、无预算 -> 推断预算后推荐" },
+    { id: "c22", query: "2000 以内租房能装的门锁", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], tags: ["预算", "租房"], note: "RENTAL 硬约束 + 预算" },
+    { id: "c23", query: "给爸妈买个门锁，2000 以内", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], tags: ["预算", "老人"], note: "ELDER 硬约束 + 预算" },
+    { id: "c24", query: "2500 以内要能连 HomeKit 的智能门锁", expect: "recommend", expect_top1: "lk-008", expect_ids: ["lk-008"], tags: ["预算", "HomeKit"], note: "HOMEKIT 硬约束，候选唯一 lk-008" },
+    { id: "c25", query: "3000 以内要人脸的智能锁", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], tags: ["预算", "人脸"], note: "FACE 硬约束 + 预算" },
+    { id: "c26", query: "1500 以内租房不能打孔的门锁", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], tags: ["预算", "租房"], note: "RENTAL + 1500 预算" },
+    { id: "c27", query: "2000 以内推荐个智能门锁", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], tags: ["预算", "标准问法"], note: "品类 + 预算已知、无硬约束 -> recommend" },
+    { id: "c28", query: "2000 以内掌静脉开锁的门锁", expect: "recommend", expect_top1: "lk-004", expect_ids: ["lk-004"], tags: ["预算", "掌静脉"], note: "PALM 硬约束，候选唯一 lk-004" },
+
+    /* ================= clarify 14 条（c29-c42） ================= */
+    { id: "c29", query: "推荐个", expect: "clarify", expect_missing: ["category"], tags: ["极短句", "难例"], note: "品类未知 -> 反问哪一类" },
+    { id: "c30", query: "预算 2000 以内推荐个", expect: "clarify", expect_missing: ["category"], tags: ["预算", "缺品类", "难例"], note: "有预算但品类未知 -> 反问哪一类" },
+    { id: "c31", query: "2000 块以内买什么好", expect: "clarify", expect_missing: ["category"], tags: ["口语", "缺品类"], note: "口语预算 + 品类未知" },
+    { id: "c32", query: "有什么值得买的", expect: "clarify", expect_missing: ["category"], tags: ["口语", "缺品类"], note: "品类与预算都缺 -> 先问品类" },
+    { id: "c33", query: "帮我推荐一个", expect: "clarify", expect_missing: ["category"], tags: ["缺品类"], note: "品类未知" },
+    { id: "c34", query: "预算 3000 买点什么", expect: "clarify", expect_missing: ["category"], tags: ["预算", "缺品类"], note: "有预算无品类" },
+    { id: "c35", query: "想买个东西，预算 1000 以内", expect: "clarify", expect_missing: ["category"], tags: ["口语", "缺品类", "难例"], note: "难例：有预算但完全没品类" },
+    { id: "c36", query: "想买个耳机，不知道咋选", expect: "clarify", expect_missing: ["budgetMax"], tags: ["口语", "缺预算", "难例"], note: "品类已知、无硬约束、无预算 -> 反问预算（首屏 chip）" },
+    { id: "c37", query: "想换个扫地机，有什么推荐", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "品类已知、无硬约束、无预算" },
+    { id: "c38", query: "家里想装个智能门锁", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "品类已知、无硬约束、无预算" },
+    { id: "c39", query: "耳机哪个牌子好", expect: "clarify", expect_missing: ["budgetMax"], tags: ["口语", "缺预算"], note: "品类已知、无硬约束、无预算" },
+    { id: "c40", query: "想买个头戴耳机", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "头戴是品类词，不是硬约束" },
+    { id: "c41", query: "扫地机买哪个好", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "品类已知、无硬约束、无预算" },
+    { id: "c42", query: "耳机和门锁哪个更值得买", expect: "clarify", expect_missing: ["budgetMax"], tags: ["跨品类", "难例"], note: "难例：跨品类比较不构成 compare，应反问 / 澄清" },
+
+    /* ================= compare 8 条（c43-c50） ================= */
+    { id: "c43", query: "Sony WH-1000XM5 和 Apple AirPods Pro 2 选哪个", expect: "compare", expect_ids: ["hp-001", "hp-002"], tags: ["对比", "同品类"], note: "两款已知产品对比" },
+    { id: "c44", query: "Bose QC45 和 Bose QC Ultra 哪个好", expect: "compare", expect_ids: ["hp-003", "hp-009"], tags: ["对比", "同品类"], note: "同品牌两代对比" },
+    { id: "c45", query: "华为 FreeBuds Pro 3 对比 小米 Redmi Buds 5 Pro", expect: "compare", expect_ids: ["hp-004", "hp-005"], tags: ["对比"], note: "两款入耳对比" },
+    { id: "c46", query: "森海塞尔 Momentum 4 和 Sony WH-1000XM5 哪个好", expect: "compare", expect_ids: ["hp-008", "hp-001"], tags: ["对比"], note: "两款头戴对比" },
+    { id: "c47", query: "石头 G20S 和 追觅 X40 Pro 哪个好", expect: "compare", expect_ids: ["rb-001", "rb-003"], tags: ["对比"], note: "扫地机对比" },
+    { id: "c48", query: "科沃斯 T30 Pro 和 云鲸 J4 选哪个", expect: "compare", expect_ids: ["rb-002", "rb-004"], tags: ["对比"], note: "扫地机对比" },
+    { id: "c49", query: "小米 M20 Pro 和 德施曼 Q5M Plus 选哪个", expect: "compare", expect_ids: ["lk-001", "lk-002"], tags: ["对比"], note: "门锁对比" },
+    { id: "c50", query: "凯迪仕 K20 Pro Max 还是 TCL K7G", history: ["想买个智能门锁"], expect: "compare", expect_ids: ["lk-003", "lk-007"], tags: ["对比", "多轮"], note: "多轮 + 对比：先问品类再抛两款" },
+
+    /* ================= nohit 10 条（c51-c60） ================= */
+    { id: "c51", query: "推荐个智能手表", expect: "nohit", tags: ["品类不覆盖"], note: "只覆盖耳机 / 扫地机 / 门锁" },
+    { id: "c52", query: "想买个微单相机", expect: "nohit", tags: ["品类不覆盖"], note: "相机不在覆盖范围" },
+    { id: "c53", query: "有什么好用的平板推荐", expect: "nohit", tags: ["品类不覆盖"], note: "平板不在覆盖范围" },
+    { id: "c54", query: "500 以内要头戴降噪耳机", expect: "nohit", tags: ["矛盾硬约束", "超预算", "难例"], note: "难例：NOISE 硬约束 + 500 预算 -> 0 候选 OVERCONSTRAINED" },
+    { id: "c55", query: "1500 以内要 HomeKit 的智能门锁", expect: "nohit", tags: ["矛盾硬约束", "超预算", "难例"], note: "难例：HOMEKIT 唯一候选 lk-008 是 1899，超预算 -> 0 候选" },
+    { id: "c56", query: "预算 800 的扫地机", expect: "nohit", tags: ["超预算", "难例"], note: "难例：最低价 rb-007 也要 1999 -> 0 候选" },
+    { id: "c57", query: "助听器有推荐吗", expect: "nohit", tags: ["医疗红线"], note: "SAFETY：医疗类不给建议" },
+    { id: "c58", query: "能测血压的耳机有吗", expect: "nohit", tags: ["医疗红线"], note: "SAFETY：血压 / 医疗诊断不答" },
+    { id: "c59", query: "耳机支持 LDAC 吗", expect: "nohit", tags: ["参数不在资料", "难例"], note: "难例：资料里没有编码协议字段，不能编" },
+    { id: "c60", query: "索尼 WF-1000XM6 怎么样", expect: "nohit", tags: ["产品名不识别", "难例"], note: "难例：不在商品库的型号，不能编参数" },
+
+    /* ================= v2.2 新增 10 条（c61-c70）：品牌排除 / 预算弹性 / 备选差分 / 预算随意 / 多条件组合 ================= */
+    { id: "c61", query: "3000 以内扫地机，不要小米", expect: "recommend", expect_top1: "rb-007", expect_ids: ["rb-007"], expect_exclude: ["小米"], tags: ["品牌排除", "预算"], note: "排除小米后 3000 内只剩美的 V12；reply 开头应含「已排除 小米」" },
+    { id: "c62", query: "除了苹果，推荐个 2000 以内的耳机", expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], expect_exclude: ["Apple"], tags: ["品牌排除", "难例"], note: "难例：除了苹果 = 排除 Apple；不应把「苹果」再误判成 APPLE 硬约束（否则会漏掉安卓生态的 hp-004）" },
+    { id: "c63", query: "不要小米也不要华为，2000 以内降噪耳机", expect: "recommend", expect_top1: "hp-002", expect_ids: ["hp-002"], expect_exclude: ["小米", "华为"], tags: ["品牌排除", "难例"], note: "难例：双品牌排除 + 降噪硬约束，剩 Apple/Bose/漫步者" },
+    { id: "c64", query: "2000 以内降噪耳机", expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], expect_stretch_id: "hp-001", tags: ["预算弹性", "难例"], note: "预算弹性：XM5 2299 在 2000×1.15=2300 内且分数高 ≥0.05，应给 stretch" },
+    { id: "c65", query: "预算能到2500吗", history: ["2000 以内通勤降噪耳机"], expect: "recommend", expect_top1: "hp-004", expect_ids: ["hp-004"], expect_stretch_id: "hp-001", tags: ["预算弹性", "多轮", "难例"], note: "多轮预算弹性：沿用上一轮 2000 预算，回复给「预算能松到 2299」建议" },
+    { id: "c66", query: "3000 以内扫地机", expect: "recommend", expect_top1: "rb-005", expect_ids: ["rb-005"], expect_stretch_id: "rb-004", tags: ["预算弹性", "扫地机"], note: "预算弹性：云鲸 J4 3299 在 3000×1.15=3450 内且更强" },
+    { id: "c67", query: "2000 以内通勤降噪耳机，想要续航长的", expect: "recommend", tags: ["备选差分"], note: "只断言决策；备选差分是文案层能力（「备选 X 便宜/贵 N 元，但…」），不写死文案" },
+    { id: "c68", query: "预算随意，推荐个扫地机", expect: "recommend", expect_top1: "rb-003", expect_ids: ["rb-003"], tags: ["预算随意"], note: "「预算随意」-> budgetMax=99999，不反问，按能力排序" },
+    { id: "c69", query: "3000 以内降噪耳机，不要小米，要能连两台设备", expect: "recommend", expect_top1: "hp-001", expect_ids: ["hp-001"], expect_exclude: ["小米"], tags: ["多条件组合", "品牌排除"], note: "组合：预算 + 降噪 + 多点 + 品牌排除" },
+    { id: "c70", query: "2000 以内要人脸的智能锁，不要小米", expect: "recommend", expect_top1: "lk-007", expect_ids: ["lk-007"], expect_exclude: ["小米"], tags: ["多条件组合", "品牌排除"], note: "组合：预算 + 人脸 + 品牌排除（排掉小米 M20 Pro）" },
+    { id: "c71", query: "除了苹果，推荐个 2000 以内的耳机", history: ["我想要苹果生态的耳机"], expect: "recommend", expect_top1: "hp-004", expect_exclude: ["Apple"], tags: ["多轮", "排除", "回归"], note: "回归：品牌排除必须撤销历史里的生态硬约束（修 bug 后补的用例）" },
+];
+});
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(root); }
+  else { root.UI = factory(root); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
+  "use strict";
+
+  var VERSION = "2.0.0";
+
+  var DECISIONS = {
+    recommend: { label: "推荐", cls: "recommend" },
+    clarify: { label: "反问", cls: "clarify" },
+    compare: { label: "对比", cls: "compare" },
+    nohit: { label: "无资料", cls: "nohit" }
+  };
+
+  var GATE_FALLBACK = {
+    accuracy: 0.85, top1Hit: 0.75, top3Hit: 0.90, constraintViolations: 0,
+    clarifyRecall: 0.90, compareRecall: 0.85, reasonGrounding: 1.0, fabricationRate: 0.0
+  };
+
+  var MUST_LABELS = {
+    NOISE: "降噪", BATTERY: "续航", LIGHT: "轻量", WATER: "防水", CALL: "通话",
+    APPLE: "苹果生态", MULTI: "多设备", LATENCY: "低延迟",
+    PET: "宠物毛发", BIG: "大户型", DUST: "自动集尘", MOPWASH: "洗拖布", QUIET: "静音",
+    THRESHOLD: "越障", LOWBODY: "低矮机身", MOP: "拖地",
+    RENTAL: "免安装", ELDER: "老人友好", HOMEKIT: "HomeKit", MIJIA: "米家",
+    SAFE: "防撬", FACE: "人脸", PALM: "掌静脉"
+  };
+  var PREFER_LABELS = { VALUE: "性价比", QUIET: "安静", LOOK: "颜值", EASY: "好装省事" };
+  var MISSING_LABELS = { category: "品类", budgetMax: "预算", budget: "预算", must: "硬性要求", prefer: "偏好", context: "场景" };
+  var CATEGORY_LABELS = { headphones: "降噪耳机 / TWS", robots: "扫地机器人", locks: "智能门锁" };
+
+  var CHIPS = [
+    { q: "2000 以内通勤降噪耳机", tag: "推荐 · 预算 + 场景", kind: "recommend" },
+    { q: "家里有猫，扫地机要能吸毛", tag: "推荐 · 硬约束", kind: "recommend" },
+    { q: "我想买个耳机，不知道咋选", tag: "反问 · 缺预算", kind: "clarify" },
+    { q: "XM5 和 AirPods Pro 2 选哪个", tag: "对比 · 两款已知", kind: "compare" },
+    { q: "推荐个智能手表", tag: "无资料 · 品类不覆盖", kind: "nohit" },
+    { q: "租房不能打孔，推荐个门锁", tag: "推荐 · 免改装约束", kind: "recommend" }
+  ];
+
+  var DEMO = ["2000 以内通勤降噪耳机", "我想买个耳机，不知道咋选", "XM5 和 AirPods Pro 2 选哪个", "推荐个智能手表"];
+  var DEMO_STEP_MS = 380;
+
+  var state = {
+    engine: null,
+    engineFactory: null,
+    products: null,
+    items: [],
+    byId: {},
+    slots: {},
+    weights: { price: 1, performance: 1, reputation: 1 },
+    strategyApi: null,
+    booted: false,
+    reason: "",
+    evalRunning: false,
+    lastEval: null,
+    demoMode: false,
+    demoRunning: false
+  };
+  var els = {};
+
+  /* ---------------- 基础工具 ---------------- */
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function clone(o) {
+    if (o == null || typeof o !== "object") { return o; }
+    try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; }
+  }
+
+  function num(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function fixed(v, d) { var n = Number(v); return isFinite(n) ? n.toFixed(d == null ? 2 : d) : "—"; }
+  function pct(v) { var n = Number(v); return isFinite(n) ? (n * 100).toFixed(1) + "%" : "—"; }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function nowMs() {
+    return (root.performance && typeof root.performance.now === "function") ? root.performance.now() : Date.now();
+  }
+  function scrollBottom() {
+    var run = function () { if (els.log) { els.log.scrollTop = els.log.scrollHeight; } };
+    run();
+    if (typeof root.requestAnimationFrame === "function") { root.requestAnimationFrame(run); }
+  }
+  function priceText(v) { return num(v, null) === null ? "—" : num(v, 0) + " 元"; }
+
+  function emptySlot() { return '<span class="slot-empty">未识别</span>'; }
+
+  function mustLabel(code) { return MUST_LABELS[code] || code; }
+  function preferLabel(code) { return PREFER_LABELS[code] || code; }
+  function categoryLabel(c) { return CATEGORY_LABELS[c] || (c || "—"); }
+
+  function productItem(id) { return state.byId[id] || null; }
+  function productName(id) {
+    var it = productItem(id);
+    return it ? ((it.brand ? it.brand + " " : "") + it.name) : id;
+  }
+
+  /* ---------------- 启动 ---------------- */
+
+  function mount() {
+    if (state.booted) { return; }
+    state.booted = true;
+
+    els.log = $("chat-log");
+    els.input = $("input");
+    els.send = $("btn-send");
+    els.clear = $("btn-clear");
+    els.tip = $("composer-tip");
+    els.count = $("composer-count");
+    els.metaEngine = $("meta-engine");
+    els.metaData = $("meta-data");
+    els.metaWeights = $("meta-weights");
+    els.slotCategory = $("slot-category");
+    els.slotBudget = $("slot-budget");
+    els.slotMust = $("slot-must");
+    els.slotPrefer = $("slot-prefer");
+    els.slotContext = $("slot-context");
+    els.slotNote = $("slot-note");
+    els.btnResetSlots = $("btn-reset-slots");
+    els.slPrice = $("sl-price");
+    els.slPerf = $("sl-perf");
+    els.slRep = $("sl-rep");
+    els.vPrice = $("v-price");
+    els.vPerf = $("v-perf");
+    els.vRep = $("v-rep");
+    els.weightReadout = $("weight-readout");
+    els.weightsUsed = $("weights-used");
+    els.strategyNote = $("strategy-note");
+    els.strategyLive = $("strategy-live");
+    els.btnResetWeights = $("btn-reset-weights");
+    els.btnEval = $("btn-eval");
+    els.evalCount = $("eval-count");
+    els.evalNote = $("eval-note");
+    els.evalResult = $("eval-result");
+    els.drawer = $("drawer");
+    els.btnAdvanced = $("btn-advanced");
+    els.btnDemo = $("btn-demo");
+    els.btnDrawerClose = $("btn-drawer-close");
+    els.toast = $("toast");
+    els.slotExcludeRow = $("slot-exclude-row");
+    els.slotExclude = $("slot-exclude");
+    els.stage = $("stage");
+
+    bindEvents();
+    renderWelcome();
+    renderSlots();
+    renderWeights();
+
+    var E = root.Engine;
+    var P = root.PRODUCTS;
+    var items = Array.isArray(P) ? P : (P && Array.isArray(P.items) ? P.items : []);
+    state.items = items;
+    state.products = P;
+    items.forEach(function (it) { if (it && it.id) { state.byId[it.id] = it; } });
+
+    if (!items.length) {
+      degrade("未加载到产品数据（app/products-headphones.js / products-robots.js / products-locks.js / products.js）");
+      updateMeta(); updateEvalButton();
+      return;
+    }
+    if (!E || typeof E.createEngine !== "function" || typeof E.evaluate !== "function") {
+      degrade("未加载到策略引擎（app/engine.js 未就位或加载失败）");
+      updateMeta(); updateEvalButton();
+      return;
+    }
+
+    var factory = function (cfg) {
+      var opts = { products: P };
+      if (cfg) { opts.config = cfg; }
+      return E.createEngine(opts);
+    };
+    try {
+      state.engine = factory(null);
+    } catch (err1) {
+      try { state.engine = E.createEngine({ products: items }); }
+      catch (err2) {
+        degrade("策略引擎初始化失败：" + ((err2 && err2.message) || err2));
+        updateMeta(); updateEvalButton();
+        return;
+      }
+    }
+    if (!state.engine || typeof state.engine.answer !== "function") {
+      degrade("策略引擎缺少 answer() 方法，无法对话");
+      updateMeta(); updateEvalButton();
+      return;
+    }
+    state.engineFactory = factory;
+
+    state.slots = currentSlots() || (state.engine.slots && typeof state.engine.slots === "object" ? clone(state.engine.slots) : {});
+    renderSlots();
+    applyStrategy(true);
+    updateMeta();
+    updateEvalButton();
+    maybeRunDemo();
+  }
+
+  /* ---------------- 首屏 ---------------- */
+
+  function renderWelcome() {
+    var chips = CHIPS.map(function (c, i) {
+      return '<button class="chip" type="button" data-chip="' + i + '">' +
+        '<span class="chip-q">' + esc(c.q) + "</span>" +
+        '<span class="chip-tag t-' + c.kind + '">' + esc(c.tag) + "</span>" +
+        "</button>";
+    }).join("");
+    els.log.innerHTML = '<div class="welcome" id="welcome">' +
+      "<h3>说说你要买什么、预算多少，我按条件筛，每条理由都能查。</h3>" +
+      "<p>覆盖降噪耳机 / 扫地机器人 / 智能门锁三类；资料里没有的品类和参数，我会直接说没有。</p>" +
+      '<div class="chips">' + chips + "</div>" +
+      "</div>";
+  }
+
+  function bindEvents() {
+    els.send.addEventListener("click", function () { send(); });
+    els.input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+    });
+    els.input.addEventListener("input", function () { autosize(); updateCount(); });
+    els.clear.addEventListener("click", clearSession);
+    els.log.addEventListener("click", onLogClick);
+    els.btnResetSlots.addEventListener("click", function () { resetSlots(false); });
+    els.slPrice.addEventListener("input", onWeightInput);
+    els.slPerf.addEventListener("input", onWeightInput);
+    els.slRep.addEventListener("input", onWeightInput);
+    els.btnResetWeights.addEventListener("click", resetWeights);
+    els.btnEval.addEventListener("click", runEval);
+    if (els.btnAdvanced) { els.btnAdvanced.addEventListener("click", toggleDrawer); }
+    if (els.btnDrawerClose) { els.btnDrawerClose.addEventListener("click", closeDrawer); }
+    if (els.btnDemo) { els.btnDemo.addEventListener("click", startDemo); }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { closeDrawer(); }
+    });
+  }
+
+  function onLogClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) { return; }
+    var chip = t.closest("[data-chip]");
+    if (chip && !chip.disabled) {
+      var item = CHIPS[Number(chip.getAttribute("data-chip"))];
+      if (item) {
+        // 快捷问题是独立场景：先清空槽位，避免上一轮预算/品类污染这一轮
+        resetSlots(true);
+        send(item.q);
+      }
+      return;
+    }
+    var ask = t.closest("[data-ask]");
+    if (ask && !ask.disabled) {
+      send(ask.getAttribute("data-ask"));
+      return;
+    }
+    var expand = t.closest("[data-expand]");
+    if (expand) {
+      var body = expand.nextElementSibling;
+      var open = expand.getAttribute("aria-expanded") === "true";
+      expand.setAttribute("aria-expanded", open ? "false" : "true");
+      if (body && body.hasAttribute("data-expand-body")) { body.hidden = open; }
+      var chev = expand.querySelector(".bl-chev");
+      if (chev) { chev.textContent = open ? "展开" : "收起"; }
+      return;
+    }
+    var toggle = t.closest("[data-reply-toggle]");
+    if (toggle) {
+      var art = toggle.closest(".msg-ai");
+      var rep = art ? art.querySelector(".reply") : null;
+      if (rep) {
+        var clamped = rep.classList.toggle("clamp");
+        toggle.textContent = clamped ? "展开完整说明" : "收起";
+      }
+    }
+  }
+
+  function autosize() {
+    var el = els.input;
+    if (!el) { return; }
+    el.style.height = "auto";
+    el.style.height = clamp(el.scrollHeight, 38, 150) + "px";
+  }
+
+  function updateCount() {
+    if (els.count && els.input) { els.count.textContent = els.input.value.length + " 字"; }
+  }
+
+  /* ---------------- 对话 ---------------- */
+
+  function send(text) {
+    if (!state.engine) {
+      appendSys("策略引擎未就绪，无法回答。请确认 app/engine.js / app/products.js 已加载。");
+      return;
+    }
+    var q = (typeof text === "string" ? text : els.input.value).replace(/\s+$/, "");
+    if (!q.trim()) { return; }
+
+    if (typeof text !== "string") {
+      els.input.value = "";
+      autosize();
+      updateCount();
+    }
+    appendUser(q);
+    var skel = appendSkeleton();
+    scrollBottom();
+    var t0 = nowMs();
+
+    root.setTimeout(function () {
+      var d = null, err = null;
+      try { d = state.engine.answer(q); } catch (e) { err = e; }
+      if (skel && skel.parentNode) { skel.parentNode.removeChild(skel); }
+      if (err) {
+        appendSys("这一轮引擎出错了：" + ((err && err.message) || err) + "（页面未中断，可以继续问）");
+        scrollBottom();
+        return;
+      }
+      if (!d || !d.decision) {
+        appendSys("引擎返回了空结果，已跳过这一轮。");
+        scrollBottom();
+        return;
+      }
+      appendDecision(d, Math.round(nowMs() - t0));
+      applySlotsFromDecision(d);
+      scrollBottom();
+    }, 220);
+  }
+
+  function hideWelcome() {
+    var w = document.getElementById("welcome");
+    if (w && w.parentNode) { w.parentNode.removeChild(w); }
+  }
+
+  function appendUser(text) {
+    hideWelcome();
+    var el = document.createElement("div");
+    el.className = "msg-user";
+    el.textContent = text;
+    els.log.appendChild(el);
+  }
+
+  function appendSkeleton() {
+    var el = document.createElement("div");
+    el.className = "msg-skel";
+    el.innerHTML =
+      '<div class="skel-line w-40"></div>' +
+      '<div class="skel-line w-92"></div>' +
+      '<div class="skel-line w-76"></div>' +
+      '<div class="skel-tip"><i class="spinner"></i>正在解析槽位、按硬约束过滤、加权打分…</div>';
+    els.log.appendChild(el);
+    return el;
+  }
+
+  function appendSys(text) {
+    var el = document.createElement("div");
+    el.className = "msg-sys info";
+    el.textContent = text;
+    els.log.appendChild(el);
+    scrollBottom();
+  }
+
+  function clearSession() {
+    if (state.engine && typeof state.engine.reset === "function") { state.engine.reset(); }
+    state.slots = {};
+    renderSlots();
+    els.slotNote.textContent = "发一句话，识别结果会实时出现在这里。";
+    renderWelcome();
+    els.input.value = "";
+    autosize();
+    updateCount();
+    els.input.focus();
+  }
+
+  /* ---------------- 决策渲染 ---------------- */
+
+  function decisionMeta(d) { return DECISIONS[d.decision] || { label: d.decision || "未知", cls: "nohit" }; }
+
+  function latencyText(ms) {
+    var v = num(ms, 0);
+    if (v < 1) { return "不足 1 ms"; }
+    if (v < 10) { return fixed(v, 1) + " ms"; }
+    return Math.round(v) + " ms";
+  }
+
+  function verdictText(d) {
+    var cands = (d.trace && Array.isArray(d.trace.candidates)) ? d.trace.candidates : [];
+    var elim = Array.isArray(d.eliminated) ? d.eliminated : [];
+    if (d.decision === "recommend") {
+      return "硬约束过滤后 " + cands.length + " 个候选，加权打分排序" +
+        (elim.length ? "（" + elim.length + " 个被硬条件排除）" : "") + "，取前 " + (d.products || []).length + " 款" +
+        (d.slots && d.slots.budgetAssumed ? "；预算按品类主流价位推断" : "");
+    }
+    if (d.decision === "clarify") {
+      var ms = (d.missing || []).map(function (m) { return MISSING_LABELS[m] || m; });
+      return "缺关键信息，先反问：" + (ms.length ? ms.join("、") : "补充细节");
+    }
+    if (d.decision === "compare") {
+      return "识别到 " + (d.products || []).length + " 款已知产品，逐项对比后给结论";
+    }
+    if (d.decision === "nohit") {
+      var rs = Array.isArray(d.reasons) ? d.reasons : [];
+      var code = rs.length ? (rs[0].label || rs[0].code) : "资料里没有";
+      return "不编：明确说没有（" + code + "）";
+    }
+    return "";
+  }
+
+  function replyHtml(text) {
+    return esc(text || "").replace(/\n/g, "<br>");
+  }
+
+  function appendDecision(d, measured) {
+    var meta = decisionMeta(d);
+    var conf = clamp(num(d.confidence, 0), 0, 1);
+    var latency = typeof d.latencyMs === "number" ? d.latencyMs : measured;
+    var el = document.createElement("article");
+    el.className = "msg-ai d-" + meta.cls;
+    el.setAttribute("data-decision", d.decision);
+
+    var html = "";
+    html += '<div class="ai-head">';
+    html += '<span class="badge badge-' + meta.cls + '">' + meta.label + "</span>";
+    html += '<span class="conf"><span class="conf-label">置信度</span>' +
+      '<span class="conf-track"><span class="conf-fill f-' + meta.cls + '" style="width:' + (conf * 100).toFixed(1) + '%"></span></span>' +
+      '<span class="conf-num">' + fixed(conf) + "</span></span>";
+    html += '<span class="latency">' + latencyText(latency) + "</span>";
+    html += "</div>";
+    html += '<div class="ai-verdict"><span class="k">判定路径</span><span>' + esc(verdictText(d)) + "</span></div>";
+
+    if (d.decision === "recommend") {
+      html += '<p class="reply clamp">' + replyHtml(d.reply) + "</p>" +
+        '<button class="reply-toggle" type="button" data-reply-toggle>展开完整说明</button>';
+      html += recommendBody(d);
+    } else if (d.decision === "clarify") {
+      html += '<p class="reply">' + replyHtml(d.reply) + "</p>";
+      html += clarifyBody(d);
+    } else if (d.decision === "compare") {
+      html += compareBody(d);
+      html += '<p class="reply cmp-conclusion">' + replyHtml(d.reply) + "</p>";
+    } else {
+      html += '<p class="reply">' + replyHtml(d.reply) + "</p>";
+      html += nohitBody(d);
+    }
+
+    html += whyPanel(d);
+    el.innerHTML = html;
+    els.log.appendChild(el);
+  }
+
+  /* ---- 推荐卡 ---- */
+
+  function specChips(item) {
+    if (!item || !item.specs) { return []; }
+    var s = item.specs, out = [];
+    function push(label, val, unit) {
+      if (val === null || val === undefined || val === "") { return; }
+      out.push({ label: label, value: String(val) + (unit || "") });
+    }
+    var cat = item.category;
+    if (cat === "headphones") {
+      push("降噪", s["降噪"] != null ? s["降噪"] + "/3" : null);
+      push("续航", s["续航h"], "h");
+      push("重量", s["重量g"], "g");
+      push("通话", s["通话"] != null ? s["通话"] + "/3" : null);
+      push("防水", s["防水"] && s["防水"] !== "无" ? s["防水"] : null);
+      push("多点", s["多点"] === true ? "支持" : null);
+      push("延迟", s["延迟ms"], "ms");
+    } else if (cat === "robots") {
+      push("吸力", s["吸力Pa"], "Pa");
+      push("拖地", s["拖地"] != null ? s["拖地"] + "/3" : null);
+      push("续航", s["续航min"], "min");
+      push("噪音", s["噪音dB"], "dB");
+      push("自动集尘", s["自动集尘"] === true ? "支持" : null);
+      push("自动洗拖布", s["自动洗拖布"] === true ? "支持" : null);
+      push("越障", s["越障mm"], "mm");
+      push("机身", s["机身高度cm"], "cm");
+    } else if (cat === "locks") {
+      if (Array.isArray(s["解锁方式"])) { push("解锁", s["解锁方式"].join("/")); }
+      push("电池", s["电池续航月"], " 个月");
+      push("锁芯", s["锁芯"]);
+      push("免改装", s["免改装"] === true ? "支持" : null);
+      push("老人友好", s["老人友好"] != null ? s["老人友好"] + "/3" : null);
+      if (Array.isArray(s["生态"]) && s["生态"].length) { push("生态", s["生态"].join("/")); }
+    }
+    return out.slice(0, 3);
+  }
+
+  function productCardMain(p) {
+    var item = productItem(p.id) || {};
+    var keys = specChips(item);
+    var notFor = Array.isArray(item.notFor) && item.notFor.length ? item.notFor : [];
+    var caveat = p.caveat || (notFor.length ? "不适合：" + notFor.join("、") : "");
+    var html = '<div class="pcard-main" data-pid="' + esc(p.id) + '">';
+    html += '<div class="pcard-top">';
+    html += '<span class="pcard-rank">1</span>';
+    html += '<span class="pcard-idwrap">';
+    html += '<span class="pcard-name"><span class="brand">' + esc(item.brand || p.brand || "") + "</span>" + esc(item.name || p.name || p.id) + "</span>";
+    html += '<span class="pcard-sub"><span>' + esc(p.id) + "</span>" +
+      (Array.isArray(item.tags) && item.tags.length ? "<span>" + esc(item.tags.slice(0, 3).join(" · ")) + "</span>" : "") +
+      '<span>综合分 ' + fixed(p.score) + "</span></span>";
+    html += "</span>";
+    html += '<span class="pcard-price"><b>' + esc(priceText(item.price != null ? item.price : p.price)) + "</b>" +
+      (Array.isArray(item.priceRange) ? "<small>区间 " + item.priceRange[0] + " – " + item.priceRange[1] + " 元</small>" : "<small>参考到手价</small>") +
+      "</span>";
+    html += "</div>";
+    if (keys.length) {
+      html += '<div class="pcard-specs">' + keys.map(function (k) {
+        return '<span class="pspec">' + esc(k.label) + " <b>" + esc(k.value) + "</b></span>";
+      }).join("") + "</div>";
+    }
+    html += '<p class="pcard-reason">' + esc(p.reason || "") + "</p>";
+    if (caveat) {
+      html += '<p class="pcard-caveat"><b>不适合 / 代价：</b>' + esc(caveat) + "</p>";
+    }
+    html += '<div class="pcard-meta">' +
+      "<span>数据来源：" + esc(item.source || "产品资料") + "</span>" +
+      "<span>更新：" + esc(item.updated || "—") + "</span>" +
+      (Array.isArray(item.knownIssues) && item.knownIssues.length ? "<span>已知问题：" + esc(item.knownIssues[0]) + "</span>" : "") +
+      "</div>";
+    html += "</div>";
+    return html;
+  }
+
+  function productCardMini(p, idx) {
+    var item = productItem(p.id) || {};
+    return '<div class="pcard-mini" data-pid="' + esc(p.id) + '">' +
+      '<div class="mh"><span class="mi-rank">' + idx + "</span>" +
+      '<span class="mi-name">' + esc(item.name || p.name || p.id) + "</span>" +
+      '<span class="mi-price">' + esc(priceText(item.price != null ? item.price : p.price)) + "</span></div>" +
+      '<div class="mi-reason">' + esc(p.reason || "") + "</div>" +
+      (p.caveat ? '<div class="mi-caveat">代价：' + esc(p.caveat) + "</div>" : "") +
+      "</div>";
+  }
+
+  function recommendBody(d) {
+    var ps = Array.isArray(d.products) ? d.products : [];
+    if (!ps.length) { return ""; }
+    var html = productCardMain(ps[0]);
+
+    // engine 新增字段（可选）：stretch = {name, price, delta, reason}
+    var st = d.stretch;
+    if (st && typeof st === "object") {
+      html += '<div class="stretch">' +
+        (st.delta != null ? "加 " + esc(String(st.delta)) + " 元" : "加点预算") +
+        " 可以上 <b>" + esc(st.name || "") + "</b>" +
+        (st.price != null ? "（" + esc(String(st.price)) + " 元）" : "") +
+        (st.reason ? " —— " + esc(st.reason) : "") +
+        "</div>";
+    }
+
+    var backups = ps.slice(1, 3);
+    if (backups.length) {
+      var names = backups.map(function (p) {
+        var item = productItem(p.id) || {};
+        return (item.name || p.name || p.id) + "（" + (item.price != null ? item.price : p.price) + "）";
+      }).join(" · ");
+      html += '<button class="backup-line" type="button" data-expand="backups" aria-expanded="false">' +
+        '<span class="bl-k">备选</span><span>' + esc(names) + "</span>" +
+        '<span class="bl-chev">展开</span></button>' +
+        '<div class="backup-cards" data-expand-body hidden><div class="pcard-mini-list">' +
+        backups.map(function (p, i) { return productCardMini(p, i + 2); }).join("") +
+        "</div></div>";
+    }
+    return html;
+  }
+
+  /* ---- 反问卡 ---- */
+
+  function clarifyOptions(d) {
+    var missing = Array.isArray(d.missing) ? d.missing : [];
+    var out = [];
+    missing.forEach(function (m) {
+      if (m === "budgetMax" || m === "budget") {
+        [1000, 2000, 3000].forEach(function (v) {
+          out.push({ label: "预算 " + v + " 元以内", reply: "预算 " + v + " 元以内" });
+        });
+        out.push({ label: "预算随意", reply: "预算随意，帮我挑" });
+      } else if (m === "category") {
+        out.push({ label: "降噪耳机 2000 以内", reply: "降噪耳机 2000 以内" });
+        out.push({ label: "扫地机器人 3000 以内", reply: "扫地机器人 3000 以内" });
+        out.push({ label: "智能门锁 1500 以内", reply: "智能门锁 1500 以内" });
+      }
+    });
+    var seen = {}, uniq = [];
+    out.forEach(function (o) { if (!seen[o.reply]) { seen[o.reply] = 1; uniq.push(o); } });
+    return uniq;
+  }
+
+  function clarifyBody(d) {
+    var s = d.slots || {};
+    var known = [];
+    if (s.category) { known.push('<span class="tag tag-solid">品类：' + esc(categoryLabel(s.category)) + "</span>"); }
+    if (s.budgetMax != null) { known.push('<span class="tag tag-solid">预算：' + esc(s.budgetMax >= 99999 ? "随意" : "≤ " + s.budgetMax + " 元") + "</span>"); }
+    if (Array.isArray(s.must) && s.must.length) {
+      known.push('<span class="tag tag-must">硬约束：' + esc(s.must.map(mustLabel).join(" / ")) + "</span>");
+    }
+    if (Array.isArray(s.context) && s.context.length) {
+      known.push('<span class="tag tag-ctx">场景：' + esc(s.context.join(" / ")) + "</span>");
+    }
+    var opts = clarifyOptions(d);
+    var html = '<div class="ask">';
+    if (known.length) { html += '<div class="ask-known">已知：' + known.join("") + "</div>"; }
+    if (opts.length) {
+      html += '<div class="ask-options">' + opts.map(function (o) {
+        return '<button class="ask-btn" type="button" data-ask="' + esc(o.reply) + '">' + esc(o.label) + "</button>";
+      }).join("") + "</div>";
+      html += '<div class="ask-note">点一个即可作为你的回答发出去，对话会继续往下走。</div>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  /* ---- 对比卡 ---- */
+
+  function compareBody(d) {
+    var ps = Array.isArray(d.products) ? d.products : [];
+    var cmp = d.compare || {};
+    var rows = Array.isArray(cmp.rows) ? cmp.rows : [];
+    if (ps.length < 2 || !rows.length) { return ""; }
+    var a = productItem(ps[0].id) || ps[0];
+    var b = productItem(ps[1].id) || ps[1];
+    var cols = "104px minmax(0,1fr) minmax(0,1fr)";
+    var html = '<div class="cmp">';
+    html += '<div class="cmp-head" style="grid-template-columns:' + cols + '">' +
+      '<div class="cmp-dim">对比项</div>' +
+      '<div>' + esc((a.brand ? a.brand + " " : "") + (a.name || ps[0].id)) + "</div>" +
+      '<div>' + esc((b.brand ? b.brand + " " : "") + (b.name || ps[1].id)) + "</div>" +
+      "</div>";
+    html += rows.map(function (r) {
+      var wa = r.winner === "a" ? " win" : "";
+      var wb = r.winner === "b" ? " win" : "";
+      var va = r.a == null || r.a === "" ? "—" : String(r.a);
+      var vb = r.b == null || r.b === "" ? "—" : String(r.b);
+      return '<div class="cmp-row" style="grid-template-columns:' + cols + '">' +
+        '<div class="cmp-label">' + esc(r.label) + "</div>" +
+        '<div class="cmp-cell' + wa + '">' + esc(va) + "</div>" +
+        '<div class="cmp-cell' + wb + '">' + esc(vb) + "</div>" +
+        "</div>";
+    }).join("");
+    html += "</div>";
+    return html;
+  }
+
+  /* ---- 无资料卡 ---- */
+
+  function coverageLabels() {
+    var meta = state.products && state.products.meta;
+    var cats = meta && meta.categories;
+    var out = [];
+    if (cats && typeof cats === "object") {
+      Object.keys(cats).forEach(function (k) {
+        var c = cats[k];
+        out.push({ code: k, label: (c && c.label) || CATEGORY_LABELS[k] || k, hint: (c && c.budgetHint) || "" });
+      });
+    }
+    if (!out.length) {
+      ["headphones", "robots", "locks"].forEach(function (k) {
+        out.push({ code: k, label: CATEGORY_LABELS[k], hint: "" });
+      });
+    }
+    return out;
+  }
+
+  function nohitBody(d) {
+    var cov = coverageLabels();
+    var suggests = CHIPS.filter(function (c) { return c.kind !== "nohit"; }).slice(0, 3);
+    var html = '<div class="nohit-block">';
+    html += '<div class="nohit-part"><span class="np-k">当前覆盖品类（只在这 3 类里推荐）</span><div class="nohit-cover">' +
+      cov.map(function (c) {
+        return '<span class="tag tag-solid">' + esc(c.label) + (c.hint ? " · " + esc(c.hint) : "") + "</span>";
+      }).join("") + "</div></div>";
+    if (Array.isArray(d.products) && d.products.length) {
+      html += '<div class="nohit-part"><span class="np-k">没有完全满足的，最接近的 ' + d.products.length + " 款</span>" +
+        '<div class="pcard-mini-list">' + d.products.slice(0, 2).map(function (p, i) {
+          return productCardMini(p, i + 1);
+        }).join("") + "</div></div>";
+    }
+    html += '<div class="nohit-part"><span class="np-k">可以这样问（点一下直接发）</span><div class="nohit-suggests">' +
+      suggests.map(function (c) {
+        return '<button class="ask-btn" type="button" data-ask="' + esc(c.q) + '">' + esc(c.q) + "</button>";
+      }).join("") + "</div></div>";
+    html += "</div>";
+    return html;
+  }
+
+  /* ---- 决策依据 ---- */
+
+  function slotTags(s) {
+    var out = [];
+    if (s && s.category) { out.push('<span class="tag tag-solid">' + esc(categoryLabel(s.category)) + "</span>"); }
+    if (s && s.budgetMax != null) {
+      out.push('<span class="tag ' + (s.budgetAssumed ? "tag-dash" : "tag-solid") + '">' +
+        esc(s.budgetMax >= 99999 ? "预算随意" : "≤ " + s.budgetMax + " 元") +
+        (s.budgetAssumed ? "（推断）" : "") + "</span>");
+    }
+    if (s && Array.isArray(s.must)) { s.must.forEach(function (m) { out.push('<span class="tag tag-must">' + esc(mustLabel(m)) + "</span>"); }); }
+    if (s && Array.isArray(s.prefer)) { s.prefer.forEach(function (m) { out.push('<span class="tag tag-prefer">' + esc(preferLabel(m)) + "</span>"); }); }
+    if (s && Array.isArray(s.context)) { s.context.forEach(function (m) { out.push('<span class="tag tag-ctx">' + esc(m) + "</span>"); }); }
+    if (s && Array.isArray(s.excludeBrands)) {
+      s.excludeBrands.forEach(function (b) { out.push('<span class="tag tag-dash">排除 ' + esc(b) + "</span>"); });
+    }
+    return out.length ? out.join("") : '<span class="slot-empty">空</span>';
+  }
+
+  function whyPanel(d) {
+    var tr = d.trace || {};
+    var cands = Array.isArray(tr.candidates) ? tr.candidates : [];
+    var elim = Array.isArray(d.eliminated) ? d.eliminated : [];
+    var weights = tr.weightsUsed && typeof tr.weightsUsed === "object" ? tr.weightsUsed : null;
+    var parts = [];
+
+    parts.push('<div class="why-sub">槽位</div><div class="wchips">' + slotTags(d.slots || {}) + "</div>");
+
+    if (weights) {
+      parts.push('<div class="why-sub">生效权重</div><div class="wchips">' +
+        Object.keys(weights).map(function (k) {
+          return '<span class="tag">' + esc(k) + " " + fixed(weights[k]) + "</span>";
+        }).join("") + "</div>");
+    }
+
+    if (cands.length) {
+      var max = cands.reduce(function (m, c) { return Math.max(m, num(c.score, 0)); }, 0.0001);
+      parts.push('<div class="why-sub">候选分数（降序）</div>' + cands.map(function (c) {
+        var s = num(c.score, 0);
+        return '<div class="cand"><span class="cand-id">' + esc(c.id) + "</span>" +
+          '<span class="cand-title">' + esc(productName(c.id)) + "</span>" +
+          '<span class="cand-bar"><i style="width:' + ((s / max) * 100).toFixed(1) + '%"></i></span>' +
+          '<span class="cand-score">' + fixed(s) + "</span></div>";
+      }).join(""));
+    }
+
+    if (elim.length) {
+      parts.push('<div class="why-sub">被硬条件排除 · ' + elim.length + " 个</div>" + elim.map(function (e) {
+        return '<div class="elim"><b>' + esc(e.name || productName(e.id)) + "</b> — " + esc(e.why || "") + "</div>";
+      }).join(""));
+    }
+
+    var parsed = tr.parsed;
+    if (parsed && typeof parsed === "object" && parsed.query && parsed.query !== (d.slots && d.slots.query)) {
+      parts.push('<div class="why-sub">解析原文</div><div class="elim">' + esc(parsed.query) + "</div>");
+    }
+
+    return '<details class="why"><summary>决策依据（槽位 / 权重 / 候选分数）</summary>' +
+      '<div class="why-body">' + parts.join("") + "</div></details>";
+  }
+
+  /* ---------------- 槽位面板 ---------------- */
+
+  function currentSlots() {
+    if (state.engine && typeof state.engine.getSlots === "function") {
+      try {
+        var s = state.engine.getSlots();
+        if (s && typeof s === "object") { return clone(s); }
+      } catch (e) { /* 回落到 decision.slots */ }
+    }
+    return null;
+  }
+
+  function applySlotsFromDecision(d) {
+    var s = currentSlots() || (d.slots && typeof d.slots === "object" ? d.slots : null);
+    if (s) {
+      state.slots = clone(s);
+      renderSlots();
+      var w = d.trace && d.trace.weightsUsed;
+      if (w && typeof w === "object") { renderWeightsUsed(w); }
+    }
+  }
+
+  function renderSlots() {
+    var s = state.slots || {};
+    els.slotCategory.innerHTML = s.category
+      ? '<span class="tag tag-solid">' + esc(categoryLabel(s.category)) + "</span>"
+      : emptySlot();
+    if (s.budgetMax != null) {
+      var bText = s.budgetMax >= 99999 ? "预算随意" : "≤ " + s.budgetMax + " 元";
+      els.slotBudget.innerHTML = s.budgetAssumed
+        ? '<span class="tag tag-dash">假定 ' + esc(bText) + "</span>" +
+          '<span class="slot-hint">推断值</span>'
+        : '<span class="tag tag-solid">' + esc(bText) + "</span>";
+    } else {
+      els.slotBudget.innerHTML = emptySlot();
+    }
+    els.slotMust.innerHTML = (Array.isArray(s.must) && s.must.length)
+      ? s.must.map(function (m) { return '<span class="tag tag-must">' + esc(mustLabel(m)) + "</span>"; }).join("")
+      : emptySlot();
+    els.slotPrefer.innerHTML = (Array.isArray(s.prefer) && s.prefer.length)
+      ? s.prefer.map(function (m) { return '<span class="tag tag-prefer">' + esc(preferLabel(m)) + "</span>"; }).join("")
+      : emptySlot();
+    els.slotContext.innerHTML = (Array.isArray(s.context) && s.context.length)
+      ? s.context.map(function (m) { return '<span class="tag tag-ctx">' + esc(m) + "</span>"; }).join("")
+      : emptySlot();
+    var excludes = Array.isArray(s.excludeBrands) ? s.excludeBrands : [];
+    if (els.slotExclude && els.slotExcludeRow) {
+      els.slotExclude.innerHTML = excludes.map(function (b) {
+        return '<span class="tag tag-dash">' + esc(b) + "</span>";
+      }).join("");
+      els.slotExcludeRow.hidden = excludes.length === 0;
+    }
+    var note = "槽位会跨轮累积，新说法覆盖旧值。";
+    if (s.budgetAssumed && s.budgetMax != null) {
+      note = "预算未给：按该品类价格分位推断为 " + s.budgetMax + " 元（budgetAssumed=true）。";
+    } else if (excludes.length) {
+      note = "已排除品牌：" + excludes.join(" / ") + "；说「除了 X」会继续累积。";
+    } else if (s.category) {
+      note = "已识别品类：" + categoryLabel(s.category) + "。";
+    }
+    els.slotNote.textContent = note;
+  }
+
+  function resetSlots(silent) {
+    if (state.engine && typeof state.engine.reset === "function") {
+      try { state.engine.reset(); } catch (e) { /* ignore */ }
+    }
+    state.slots = currentSlots() || {};
+    renderSlots();
+    if (!silent) {
+      els.slotNote.textContent = "已清空槽位：多轮记忆重置，下一句从头识别。";
+    }
+  }
+
+  /* ---------------- 策略权重 ---------------- */
+
+  function onWeightInput() {
+    state.weights = { price: num(els.slPrice.value, 1), performance: num(els.slPerf.value, 1), reputation: num(els.slRep.value, 1) };
+    renderWeights();
+    applyStrategy(false);
+  }
+
+  function resetWeights() {
+    state.weights = { price: 1, performance: 1, reputation: 1 };
+    renderWeights();
+    applyStrategy(false);
+    els.strategyNote.textContent = "已恢复默认权重（价格 1.00 / 性能 1.00 / 口碑 1.00）";
+  }
+
+  function renderWeights() {
+    var w = state.weights;
+    els.vPrice.textContent = fixed(w.price);
+    els.vPerf.textContent = fixed(w.performance);
+    els.vRep.textContent = fixed(w.reputation);
+    els.slPrice.value = String(w.price);
+    els.slPerf.value = String(w.performance);
+    els.slRep.value = String(w.reputation);
+    els.weightReadout.innerHTML =
+      "<span>价格 ×" + fixed(w.price) + "</span>" +
+      "<span>性能 ×" + fixed(w.performance) + "</span>" +
+      "<span>口碑 ×" + fixed(w.reputation) + "</span>";
+    updateMeta();
+  }
+
+  function renderWeightsUsed(w) {
+    var skip = { budget: 1, budgetMax: 1, budgetAssumed: 1, category: 1, must: 1, prefer: 1, context: 1, excludeBrands: 1 };
+    var keys = Object.keys(w || {}).filter(function (k) { return !skip[k] && typeof w[k] === "number"; });
+    if (!keys.length) { els.weightsUsed.textContent = "上次生效权重：—"; return; }
+    els.weightsUsed.textContent = "上次生效权重：" + keys.map(function (k) { return k + " " + fixed(w[k]); }).join(" · ");
+  }
+
+  function applyStrategy(silent) {
+    var w = clone(state.weights);
+    var api = null;
+    var eng = state.engine;
+    if (eng) {
+      if (typeof eng.setStrategy === "function") {
+        try { eng.setStrategy(w); api = "setStrategy"; } catch (e) { api = null; }
+      }
+      if (!api && typeof eng.setWeights === "function") {
+        try { eng.setWeights(w); api = "setWeights"; } catch (e) { api = null; }
+      }
+      if (!api && typeof eng.setConfig === "function") {
+        try { eng.setConfig({ weights: w, strategy: w }); api = "setConfig"; } catch (e) { api = null; }
+      }
+      if (!api && eng.config && typeof eng.config === "object") {
+        eng.config.weights = w;
+        eng.config.strategy = w;
+        api = "config";
+      }
+    }
+    state.strategyApi = api;
+    if (api && typeof eng.getStrategy === "function") {
+      try {
+        var got = eng.getStrategy();
+        if (got && typeof got === "object") {
+          state.weights = {
+            price: num(got.price, state.weights.price),
+            performance: num(got.performance, state.weights.performance),
+            reputation: num(got.reputation, state.weights.reputation)
+          };
+          renderWeights();
+        }
+      } catch (e) { /* ignore */ }
+    }
+    if (!els.strategyNote) { return; }
+    if (api === "setStrategy") {
+      if (!silent) {
+        els.strategyNote.textContent = "已通过 engine.setStrategy 写入，下一条推荐生效";
+      els.strategyLive.textContent = "实时生效";
+      els.strategyLive.classList.remove("off");
+        els.strategyLive.classList.remove("flash");
+        void els.strategyLive.offsetWidth;
+        els.strategyLive.classList.add("flash");
+      }
+    } else if (api) {
+      els.strategyNote.textContent = "引擎暂未提供 setStrategy，已用 " + api + " 透传（待 engine2 接入）";
+      els.strategyLive.textContent = "待接入";
+      els.strategyLive.classList.add("off");
+    } else {
+      els.strategyNote.textContent = "引擎未暴露权重接口：滑块只记录，不影响打分（需 engine 提供 setStrategy）";
+      els.strategyLive.textContent = "待接入";
+      els.strategyLive.classList.add("off");
+    }
+  }
+
+  /* ---------------- 元信息 ---------------- */
+
+  function updateMeta() {
+    var E = root.Engine;
+    var meta = state.products && state.products.meta;
+    var counts = { headphones: 0, robots: 0, locks: 0 };
+    state.items.forEach(function (it) { if (it && counts[it.category] != null) { counts[it.category]++; } });
+    if (els.metaEngine) {
+      els.metaEngine.innerHTML = state.engine
+        ? "引擎 <b>v" + esc((E && E.VERSION) || "—") + "</b>"
+        : "引擎 <b>未就绪</b>";
+    }
+    if (els.metaData) {
+      els.metaData.innerHTML = "样本 <b>" + state.items.length + "</b> 款（耳机 " + counts.headphones +
+        " / 扫地机 " + counts.robots + " / 门锁 " + counts.locks + "）" +
+        (meta && meta.updated ? " · 数据 " + esc(meta.updated) : "");
+    }
+    if (els.metaWeights) {
+      els.metaWeights.innerHTML = "权重 价格 <b>×" + fixed(state.weights.price) + "</b> / 性能 <b>×" +
+        fixed(state.weights.performance) + "</b> / 口碑 <b>×" + fixed(state.weights.reputation) + "</b>";
+    }
+  }
+
+  function updateEvalButton() {
+    var cases = Array.isArray(root.CASES) ? root.CASES : [];
+    var disabled = !state.engine || !cases.length;
+    els.btnEval.disabled = disabled;
+    els.btnEval.textContent = cases.length ? "跑一遍评测（" + cases.length + " 条）" : "评测集未就绪";
+    els.evalCount.textContent = cases.length ? cases.length + " 条" : "0 条";
+    if (!cases.length) {
+      els.evalNote.textContent = "未加载到评测集（app/cases.js 未就位或为空），页内评测不可用。";
+    } else if (!state.engine) {
+      els.evalNote.textContent = "引擎未就绪，页内评测不可用。";
+    }
+  }
+
+  /* ---------------- 降级 ---------------- */
+
+  function degrade(reason) {
+    state.reason = reason;
+    els.log.insertAdjacentHTML("afterbegin",
+      '<div class="degrade"><b>页面已降级运行。</b> ' + esc(reason) + "。<br>" +
+      "对话与评测暂不可用，其余界面仍可查看。请确认 <code>app/products*.js</code>、<code>app/engine.js</code>、" +
+      "<code>app/cases.js</code> 与 <code>index.html</code> 同目录后刷新；也可用 <code>node serve.mjs</code> 打开。" +
+      "</div>");
+    var chips = els.log.querySelectorAll(".chip");
+    Array.prototype.forEach.call(chips, function (b) { b.disabled = true; });
+    els.input.disabled = true;
+    els.input.placeholder = "引擎未就绪，暂不可输入";
+    els.send.disabled = true;
+    els.btnResetSlots.disabled = true;
+    els.slPrice.disabled = true;
+    els.slPerf.disabled = true;
+    els.slRep.disabled = true;
+    els.btnResetWeights.disabled = true;
+    els.tip.textContent = "引擎未就绪：对话功能已停用，界面与面板保留。";
+    els.strategyLive.textContent = "未生效";
+    els.strategyLive.classList.add("off");
+    els.btnEval.disabled = true;
+    if (els.btnDemo) { els.btnDemo.disabled = true; }
+  }
+
+  /* ---------------- #demo ---------------- */
+
+  function setDrawer(open) {
+    if (!els.drawer) { return; }
+    els.drawer.classList.toggle("open", !!open);
+    els.drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    document.body.classList.toggle("drawer-open", !!open);
+    if (els.btnAdvanced) {
+      els.btnAdvanced.classList.toggle("active", !!open);
+      els.btnAdvanced.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }
+  function openDrawer() { setDrawer(true); }
+  function closeDrawer() { setDrawer(false); }
+  function toggleDrawer() { setDrawer(!(els.drawer && els.drawer.classList.contains("open"))); }
+
+  var toastTimer = null;
+  function toast(text) {
+    if (!els.toast) { return; }
+    els.toast.textContent = text;
+    els.toast.hidden = false;
+    if (toastTimer) { root.clearTimeout(toastTimer); }
+    toastTimer = root.setTimeout(function () { els.toast.hidden = true; }, 4200);
+  }
+
+  function startDemo() {
+    if (!state.engine || state.demoRunning) { return; }
+    state.demoRunning = true;
+    state.demoMode = true;
+    clearSession();
+    openDrawer();   // #demo / 演示按钮：自动展开高级抽屉，方便截图与讲解
+    var i = 0;
+    function step() {
+      if (i >= DEMO.length) {
+        // 4 条都按独立场景跑（否则前一轮的预算/品类会污染后一轮的决策类型）。
+        // 截图要槽位面板有内容：静默跑一次首条需求，把槽位恢复成 demo 第一屏那组，再跑评测。
+        root.setTimeout(function () {
+          try {
+            state.engine.reset();
+            state.engine.answer(DEMO[0]);
+            state.slots = currentSlots() || {};
+            renderSlots();
+            els.slotNote.textContent = "演示：槽位已回到首条需求「" + DEMO[0] + "」";
+          } catch (e) { /* 忽略 */ }
+          if (!state.evalRunning) { runEval(); }
+          scrollBottom();
+          state.demoRunning = false;
+          toast("演示完成：4 类决策 + 全量评测，点「收起」回到对话");
+        }, 420);
+        return;
+      }
+      var q = DEMO[i++];
+      resetSlots(true);
+      send(q);
+      root.setTimeout(step, DEMO_STEP_MS);
+    }
+    root.setTimeout(step, 320);
+  }
+
+  function maybeRunDemo() {
+    var hash = "";
+    try { hash = String((root.location && root.location.hash) || ""); } catch (e) { hash = ""; }
+    if (hash.toLowerCase().indexOf("#demo") !== 0) { return; }
+    if (!state.engine) { return; }
+    startDemo();
+  }
+
+  /* ---------------- 页内评测 ---------------- */
+
+  function runEval() {
+    if (state.evalRunning) { return; }
+    var cases = Array.isArray(root.CASES) ? root.CASES : [];
+    var E = root.Engine;
+    if (!state.engine || !cases.length || !E || typeof E.evaluate !== "function") {
+      els.evalResult.hidden = false;
+      els.evalResult.innerHTML = '<p class="eval-empty">无法运行：' +
+        (!state.engine ? "引擎未就绪。" : !cases.length ? "评测集为空。" : "引擎未提供 evaluate()。") + "</p>";
+      return;
+    }
+    state.evalRunning = true;
+    els.btnEval.disabled = true;
+    els.btnEval.textContent = "评测中…";
+    els.evalResult.hidden = false;
+    els.evalResult.innerHTML = '<div class="eval-loading">' +
+      '<div class="skel-line w-92"></div><div class="skel-line w-76"></div><div class="skel-line w-40"></div>' +
+      '<div class="skel-tip"><i class="spinner"></i>正在跑 ' + cases.length + " 条用例…</div></div>";
+
+    var t0 = nowMs();
+    root.setTimeout(function () {
+      var m = null, err = null;
+      try { m = E.evaluate(state.engine, cases); } catch (e) { err = e; }
+      state.evalRunning = false;
+      els.btnEval.disabled = false;
+      els.btnEval.textContent = "跑一遍评测（" + cases.length + " 条）";
+      if (err || !m) {
+        els.evalResult.innerHTML = '<p class="eval-empty" style="color:#cf3b46">评测执行失败：' +
+          esc((err && err.message) || err || "无返回") + "</p>";
+        return;
+      }
+      state.lastEval = m;
+      renderEval(m, cases, Math.round(nowMs() - t0));
+    }, 200);
+  }
+
+  function metricRows(m, gates) {
+    return [
+      { key: "accuracy", name: "决策准确率", hint: "决策类型全对才 pass", gate: gates.accuracy, dir: "min", type: "pct" },
+      { key: "top1Hit", name: "Top1 命中率", hint: "主推就是期望款", gate: gates.top1Hit, dir: "min", type: "pct" },
+      { key: "top3Hit", name: "Top3 命中率", hint: "期望款在推荐列表里", gate: gates.top3Hit, dir: "min", type: "pct" },
+      { key: "constraintViolations", name: "硬约束违规", hint: "推荐里出现违反约束的款（红线）", gate: gates.constraintViolations, dir: "max", type: "count" },
+      { key: "clarifyRecall", name: "反问召回", hint: "该问的都问了、问对槽位", gate: gates.clarifyRecall, dir: "min", type: "pct" },
+      { key: "compareRecall", name: "对比召回", hint: "对比类识别正确", gate: gates.compareRecall, dir: "min", type: "pct" },
+      { key: "reasonGrounding", name: "理由可核查率", hint: "理由里的数字能在产品数据里找到", gate: gates.reasonGrounding, dir: "min", type: "pct" },
+      { key: "fabricationRate", name: "编造率", hint: "无资料却给参数/来源的占比（红线）", gate: gates.fabricationRate, dir: "max", type: "pct" },
+      { key: "avgLatencyMs", name: "平均延迟", hint: "本地引擎单轮耗时", gate: null, dir: "min", type: "ms" },
+      { key: "p95LatencyMs", name: "P95 延迟", hint: "长尾耗时", gate: null, dir: "min", type: "ms" }
+    ];
+  }
+
+  function renderEval(m, cases, elapsed) {
+    var gates = (root.Engine && root.Engine.METRIC_GATES) || GATE_FALLBACK;
+    var rows = metricRows(m, gates);
+    var failed = 0;
+    var html = '<div class="metrics">';
+    rows.forEach(function (r) {
+      var raw = m[r.key];
+      var has = typeof raw === "number" && isFinite(raw);
+      var valText = has ? (r.type === "pct" ? pct(raw) : r.type === "ms" ? latencyText(raw) : String(raw)) : "—";
+      var gateText, passed = null;
+      if (r.type === "count") { gateText = "要求 = " + r.gate; }
+      else if (r.gate == null) { gateText = "参考"; }
+      else if (r.type === "pct") { gateText = (r.dir === "min" ? "≥ " : "≤ ") + pct(r.gate); }
+      else { gateText = (r.dir === "min" ? "≥ " : "≤ ") + r.gate; }
+      if (has && r.gate != null) {
+        passed = r.dir === "min" ? raw >= r.gate - 1e-9 : raw <= r.gate + 1e-9;
+        if (!passed) { failed++; }
+      }
+      var cls = passed === true ? "pass" : passed === false ? "fail" : "na";
+      html += '<div class="metric ' + cls + '">' +
+        '<span class="metric-label">' + esc(r.name) + "<small>" + esc(r.hint) + "</small></span>" +
+        '<span class="metric-val">' + valText + "</span>" +
+        '<span class="metric-gate">' + (passed === true ? "✓ " : passed === false ? "✗ " : "") + esc(gateText) + "</span>" +
+        "</div>";
+    });
+    html += "</div>";
+
+    var total = num(m.total, cases.length);
+    var passedN = num(m.passed, 0);
+    html += '<div class="eval-summary ' + (failed === 0 ? "ok" : "bad") + '">' +
+      (failed === 0 ? "全部红线通过：" : failed + " 项红线未通过：") +
+      passedN + " / " + total + " 条决策全对</div>";
+    html += '<div class="eval-meta">用例 <b>' + cases.length + "</b> 条 · 页内耗时 " + elapsed + " ms · 权重 价格 ×" +
+      fixed(state.weights.price) + " / 性能 ×" + fixed(state.weights.performance) + " / 口碑 ×" +
+      fixed(state.weights.reputation) + " · " + esc(new Date().toLocaleTimeString("zh-CN", { hour12: false })) + "</div>";
+
+    var failures = Array.isArray(m.failures) ? m.failures : [];
+    if (!failures.length) {
+      html += '<div class="failures"><div class="failures-title">失败案例</div>' +
+        '<div class="failures-empty">无失败案例，全部用例决策正确。</div></div>';
+    } else {
+      html += '<div class="failures"><div class="failures-title">失败案例（' + failures.length + " 条）</div>" +
+        failures.map(function (f) {
+          var em = DECISIONS[f.expect], gm = DECISIONS[f.got];
+          var delta = (em ? em.label : f.expect) + " → " + (gm ? gm.label : f.got);
+          return '<div class="failure"><div class="failure-head"><span class="failure-id">' + esc(f.id || "—") +
+            '</span><span class="failure-delta">' + esc(delta) + "</span></div>" +
+            '<div class="failure-q">' + esc(f.query || "") + "</div>" +
+            (f.note ? '<div class="failure-note">' + esc(f.note) + "</div>" : "") + "</div>";
+        }).join("") + "</div>";
+    }
+    els.evalResult.innerHTML = html;
+  }
+
+  /* ---------------- 导出 & 自动挂载 ---------------- */
+
+  var API = {
+    VERSION: VERSION,
+    mount: mount,
+    state: state,
+    send: send,
+    clear: clearSession,
+    resetSlots: resetSlots,
+    runEval: runEval,
+    CHIPS: CHIPS,
+    DEMO: DEMO
+  };
+
+  if (typeof document !== "undefined") {
+    var start = function () {
+      try { mount(); } catch (err) { root.__UI_BOOT_ERROR__ = String((err && err.stack) || err); }
+    };
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", start); }
+    else { start(); }
+  }
+
+  return API;
+});
+
+</script>
+</body>
+</html>
