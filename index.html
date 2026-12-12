@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>择物 · AI 硬件选品助手</title>
+<title>择物 | 硬件选品助手</title><meta name="description" content="选耳机、扫地机器人和智能门锁，按预算看参数、比价格、存清单。"><meta property="og:title" content="择物 · 硬件选品助手"><meta property="og:description" content="从 139 元起，按预算筛选 30 款硬件。">
 <link rel="icon" href="data:,">
-<style>
-/* 微构打样 · AI 售前技术客服 —— 界面样式
+<style>/* 微构打样 · AI 售前技术客服 —— 界面样式
    零依赖、纯手写 CSS；白底灰阶 + 一个主色；1440 宽最佳，1024 可用。 */
 
 :root {
@@ -1014,7 +1013,51 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
   .msg-user { max-width: 88%; }
   .pcard-mini-list { grid-template-columns: 1fr; }
 }
-
+:root{--brand:#096c61;--brand-soft:#def6ed;--text:#122f33}
+body{background:radial-gradient(ellipse at 75% 0,#e7f6ef,transparent 62%),#f7f9f9}
+.stage,.head-in{max-width:960px}
+.stage{height:calc(100dvh - 63px)}
+.stream{scrollbar-gutter:auto}
+.composer-wrap{background:transparent}
+.composer-box{box-shadow:0 7px 26px #173f3610;padding:11px;border-radius:20px}
+#welcome{margin:auto 0;padding:10px 0 24px}
+#welcome strong,.learn button{color:var(--brand);font-size:13px}
+#welcome h1{font-size:clamp(32px,5vw,54px);margin:12px 0 0;letter-spacing:-2px;line-height:1.35}
+#welcome h1 span{color:var(--brand)}
+#welcome p{margin:8px 0 26px;color:#526468}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.picks button,.lib button,.question,.learn button{cursor:pointer;border:none;color:inherit;background:none}
+.picks button{text-align:left;padding:24px;border-radius:20px;background:#d6efe5;color:#205e53;font-size:13px;transition:transform .16s}
+.picks button:nth-child(2){background:#e0eafa;color:#365687}
+.picks button:last-child{background:#faebd6;color:#86521d}
+.picks button:hover{transform:translateY(-3px)}
+.picks b{display:block;font-size:19px;margin:20px 0 6px;color:#162f33}
+.learn{margin:28px 0 12px;font-weight:bold}
+.learn button,.lib article button,.closeLib{float:right;color:var(--brand)}
+.question,.lib nav button,.lib article button{padding:8px 14px;border-radius:24px;border:1px solid #dbe5e3;background:white;margin:0 7px 7px 0}
+.question:hover,.lib nav .active{background:#096c61;color:white}
+.lib{border:none;border-radius:22px;width:min(650px,94vw);padding:24px;max-height:85dvh;color:#183639}
+.lib::backdrop{background:#112c3666;backdrop-filter:blur(4px)}
+.lib h2{margin:0}.lib nav{margin:16px 0 6px}.lib input{width:100%;padding:12px;border:1px solid #bcd4cd;border-radius:10px;font-size:16px}
+.lib article,.matches>details,.pair{padding:14px 0;border-bottom:1px solid #ddd}
+.lib summary{cursor:pointer;color:#126c60}.lib table{width:100%;table-layout:fixed;overflow-wrap:anywhere;font-size:13px}.lib td,.lib th{background:#edf7f4;padding:6px}
+.closeLib{font-size:24px}.stream .guideAnswer{background:white;font-size:16px;line-height:1.9;text-align:left;padding:20px;color:#183639;border-radius:16px;align-self:start}
+@media(max-width:680px){.stage{height:calc(100dvh - 58px)}.tagline{display:none}.stream{padding-top:12px}.picks{grid-template-columns:1fr;gap:8px}.picks button{padding:10px 14px}.picks svg{float:left;margin-right:16px;width:36px}.picks b{margin:0;font-size:16px}#welcome p{margin-bottom:14px;font-size:13px}.learn{margin:14px 0 8px}.head-actions{gap:3px}.head-actions button{padding:5px 7px;font-size:12px}.lib{padding:14px}.lib nav button,.question{padding:6px 9px;font-size:12px}#input{font-size:16px}.composer-box{padding:5px}.composer-wrap{padding-bottom:6px}}
+ 
+#btn-demo{display:none}
+.shelf button,.actionRow button,.lib button.star{border:1px solid #cbded8;color:#12685b;background:#f6fffa;border-radius:18px;padding:7px 12px;cursor:pointer;margin:3px}
+.shelf .closeLib{border:0;font-size:20px}
+.shelf section{border-top:1px solid #e3eceb;padding:14px 0;overflow-wrap:anywhere}
+.shelf section b{display:block}
+.shelf .line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shelf .line button{flex:none}
+.shelf .repeat{text-align:left;overflow-wrap:anywhere;max-width:100%}
+.shelf p{color:#526468}
+.actionRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.lib button.star{float:none}
+.lib article b{overflow-wrap:anywhere}
+button.star[aria-pressed=true]{color:#885107;background:#fff4da;border-color:#efd49e}
+@media(max-width:420px){.head-in{padding:0 10px;gap:4px}.head-actions button{padding:5px}.shelf{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1022,9 +1065,9 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
 <header class="site-head">
   <div class="head-in">
     <span class="logo">择<em>物</em></span>
-    <span class="tagline">先说清，再推荐；每条理由都查得到</span>
-    <span class="head-actions">
-      <button class="ghost-btn" id="btn-demo" type="button" title="自动跑四条示例并评测">演示</button>
+    <span class="tagline">ZEWU   /   硬件选品助手</span>
+    <span class="head-actions"><button id="fresh" class="ghost-btn">新对话</button><button class="ghost-btn" onclick="library()">资料库</button>
+      <button class="ghost-btn" onclick="myPicks()">我的选购</button><button class="ghost-btn" id="btn-demo" type="button" title="自动跑四条示例并评测">演示</button>
       <button class="ghost-btn" id="btn-advanced" type="button" aria-expanded="false">高级</button>
     </span>
   </div>
@@ -1034,11 +1077,11 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
   <div class="stream" id="chat-log" role="log" aria-live="polite"></div>
   <div class="composer-wrap">
     <div class="composer-box">
-      <textarea id="input" rows="1" placeholder="说说你要买什么、预算多少，例如：2000 以内通勤降噪耳机"></textarea>
+      <textarea aria-label="选购需求" id="input" rows="1" placeholder="输入需求，例如 1.5k 以内的通勤耳机"></textarea>
       <button class="send-btn" id="btn-send" type="button">发送</button>
     </div>
     <div class="composer-foot">
-      <span id="composer-tip">Enter 发送 · Shift+Enter 换行</span>
+      <span id="composer-tip">历史参考价 · 下单前请核价</span>
       <span id="composer-count">0 字</span>
     </div>
   </div>
@@ -1050,7 +1093,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     <button class="ghost-btn" id="btn-drawer-close" type="button">收起</button>
   </div>
 
-  <div class="drawer-body">
+  <div class="drawer-body"><button class="ghost-btn" onclick="document.getElementById('btn-demo').click()">运行示例对话</button>
 
     <section class="dpanel">
       <div class="dpanel-head">
@@ -1126,7 +1169,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
  *    对入耳形态天然成立，所以入耳的"轻"不构成差异，靠 佩戴 与 bestFor 表达。
  * 4. 延迟ms：只在厂商有明确游戏模式标称时填数，其他一律 null（不做估算）。
  * 5. 生态：apple = 只在苹果生态体验完整；android = 只在安卓/鸿蒙体验完整；通用 = 两端接近对等。
- * 6. 价格 price 为 2025-11 参考到手价中位，priceRange 为常见浮动区间，单位整数元。
+ * 6. 价格 price 为 历史历史报价中位，priceRange 为常见浮动区间，单位整数元。
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
@@ -1776,7 +1819,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
 <script>
 /* products-locks.js —— 智能门锁 7 款（lk-001..lk-007）
  * 契约：CONTRACT-v2.md §3 产品 schema / §5 locks specs 固定键
- * 口径：价格为 2025-11 电商参考到手价（整数元），取区间中位；参数取公开口径，不确定填 null。
+ * 口径：价格为 2025-11 电商历史报价（整数元），取区间中位；参数取公开口径，不确定填 null。
  * 「免改装」仅指：适配标准 6068 锁体、替换时不需在门扇上开新孔；拆旧锁与门厚适配以安装勘测为准。
  * 本文件零依赖，UMD 双端：Node require → module.exports；浏览器 → globalThis.PRODUCTS_LOCKS
  */
@@ -2084,6 +2127,18 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     var arr = req ? req("./products-" + c + ".js") : (root && root[GLOBALS[c]]);
     if (Array.isArray(arr)) { items = items.concat(arr); }
   });
+  const low=[
+ ["hp-010","headphones","Redmi","Buds 6 青春版",139,"2024-10","802/054",{"佩戴":"入耳","主动降噪":"标称 42 dB","关闭降噪续航":"单次 7 h","接口":"Type-C"},["主动降噪","入门","通勤"],"7 小时为关闭降噪数据，开启后续航未收录。"],
+ ["hp-011","headphones","Redmi","Buds 5",199,"2023-09","720/775",{"佩戴":"入耳","主动降噪":"标称 46 dB","多点":true,"蓝牙":"5.3"},["主动降噪","双设备","通勤"],"标称降噪深度不代表所有频段的效果。"],
+ ["rb-009","robots","米家","扫拖机器人 3C 增强版",1099,"2023-07","708/009",{"吸力Pa":5000,"导航":"LDS 激光"},["激光导航","扫拖"],"自动集尘和洗拖布能力未核实。"],
+ ["lk-009","locks","小米","智能门锁 E30 星辰黑",699,"2026-02","920/315",{"解锁方式":["指纹","密码"]},["指纹","密码"],"仅列部分方式，购买前核实门型和安装费。"],
+ ["lk-010","locks","小米","智能门锁 E10",799,"2022-12","657/983",{"解锁方式":["指纹"],"设计":"把手式"},["指纹","把手式"],"历史预售价，需另核实库存及安装条件。"]
+ ]
+ for(const [id,category,brand,name,price,updated,path,fields,tags,warn] of low){
+ const specs=Object.fromEntries(Object.keys(items.find(x=>x.category===category).specs).map(k=>[k,null]))
+ Object.assign(specs,fields)
+ items.push({id,category,brand,name,price,updated,tags,specs,pros:tags,cons:[warn.replace(/。$/,'')],knownIssues:[],bestFor:tags,notFor:[warn],note:warn,source:"IT之家 · "+updated+" 历史报价",link:"https://www.ithome.com/0/"+path+".htm"})
+ }
   return {
     meta: {
       title: "硬件选品 · 示范数据集",
@@ -2091,9 +2146,9 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       updated: "2025-11",
       sourceNote: "公开参数与电商到手价整理，非官方口径；价格为区间中位，实际以电商页面为准。",
       categories: {
-        headphones: { label: "降噪耳机 / TWS", budgetHint: "500 - 3000 元" },
-        robots: { label: "扫地机器人", budgetHint: "1500 - 6000 元" },
-        locks: { label: "智能门锁", budgetHint: "1000 - 3000 元" }
+        headphones: { label: "降噪耳机 / TWS", budgetHint: "139 - 3000 元" },
+        robots: { label: "扫地机器人", budgetHint: "1099 - 6000 元" },
+        locks: { label: "智能门锁", budgetHint: "699 - 3000 元" }
       }
     },
     items: items
@@ -2123,7 +2178,9 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
 
   var MUST_RULES = {
     headphones: [
-      { code: "NOISE", label: "降噪要强", kw: ["降噪", "隔音", "通勤", "地铁", "飞机", "吵"], test: function (p) { return ge(p.specs.降噪, 3); }, why: function (p) { return "降噪只有 " + p.specs.降噪 + " 档，不到你要的强度"; } },
+      {code:"OVER_EAR",label:"头戴式",kw:["头戴"],test:p=>p.specs.佩戴==="头戴",why:()=>"不是头戴式"},
+      {code:"IN_EAR",label:"入耳式",kw:["入耳"],test:p=>p.specs.佩戴==="入耳",why:()=>"不是入耳式"},
+      { code: "NOISE", label: "通勤降噪", kw: ["降噪", "隔音", "通勤", "地铁", "飞机", "吵"], test: function (p) { return ge(p.specs.降噪, 3); }, why: function (p) { return "降噪只有 " + p.specs.降噪 + " 档，不到你要的强度"; } },
       { code: "BATTERY", label: "续航够用", kw: ["续航", "能用一天", "一整天", "8小时", "电量"], test: function (p) { return ge(p.specs.续航h, 8); }, why: function (p) { return "单次只有 " + p.specs.续航h + " 小时，撑不了一天"; } },
       { code: "LIGHT", label: "轻", kw: ["轻", "不夹头", "不压头", "戴久", "不累"], test: function (p) { return le(p.specs.重量g, 250); }, why: function (p) { return p.specs.重量g + "g 偏重，戴久了压头"; } },
       { code: "WATER", label: "防水", kw: ["防水", "运动", "跑步", "出汗", "健身"], test: function (p) { return p.specs.防水 !== null && p.specs.防水 !== "无"; }, why: function (p) { return "没有防水，运动出汗用不了"; } },
@@ -2196,6 +2253,13 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     return bad;
   }
   function parseBudget(q) {
+    q=q.replace(/(\d+(?:\.\d+)?)\s*(?:k|千|万)/gi,(_,n)=>String(Math.round(Number(n)*(_.endsWith('万')?10000:1000))));
+    q=q.replace(/([一二两三四五六七八九])千(?:([一二三四五六七八九])百?)?/g,(_,a,b)=>String('零一二三四五六七八九'.indexOf(a==='两'?'二':a)*1000+(b?'零一二三四五六七八九'.indexOf(b)*100:0)));
+    const range=q.match(/(\d{3,5})\s*(?:元)?[-~到至～]\s*(\d{3,5})/);
+    if(range)return Math.max(+range[1],+range[2]);
+    if(/^\d{3,5}$/.test(q))return Number(q);
+    q=q.replace(/(\d{3,5})(左右|上下|预算)/g,'$1元');
+
     var m;
     if (/预算随意|不差钱|没有预算|不限预算|预算不是问题/.test(q)) return 99999;
     m = q.match(/(\d+(?:\.\d+)?)\s*(?:元|块)?\s*(?:以内|以下|内|封顶)/); if (m) return Math.round(parseFloat(m[1]));
@@ -2251,6 +2315,10 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     var nq = norm(q);
     var cats = detectCategories(nq);
     var budget = parseBudget(nq);
+    if(!budget&&cats.length===1){
+      const n=nq.match(/(?:^|耳机|门锁|扫地机|机器人|预算)\s*(\d{2,5})(?=\s*(元|块|的|降噪|耳机|智能|扫地|以内|左右|$))/)
+      if(n)budget=Number(n[1])
+    }
     var products = matchProducts(q, items);
     var must = [], prefer = [], context = [];
     var excludeBrands = [], excludeSpans = [];
@@ -2341,7 +2409,8 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       var cat = typeof m === "string" ? p.category : (m.cat || p.category);
       if (cat !== p.category) return;
       var r = ruleOf(p.category, code);
-      if (r && !r.test(p)) bad.push({ code: code, why: r.why ? r.why(p) : "不满足" });
+      if(p.link && code==="NOISE" && p.specs.主动降噪 && !/强|顶级/.test(m.kw||""))return;
+      if (r && !r.test(p)) bad.push({ code: code, why: p.link ? "尚未核实该条件" : r.why ? r.why(p) : "不满足" });
     });
     if (budgetMax && p.price > budgetMax) bad.push({ code: "BUDGET", why: "价格 " + p.price + " 元，超预算 " + budgetMax + " 元" });
     return bad;
@@ -2355,7 +2424,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
   }
   function lv(x) { return x === 3 ? "强" : x === 2 ? "中等" : "一般"; }
   function shortName(p) { return p.brand + " " + p.name; }
-  function highlights(p) {
+  function highlights(p) { if(p.link)return p.tags;
     var s = p.specs || {}, out = [];
     if (p.category === "headphones") {
       out = ["降噪" + lv(s.降噪) + "（" + s.降噪 + "/3）", "续航 " + s.续航h + " 小时", s.重量g + "g", "通话" + lv(s.通话)];
@@ -2372,7 +2441,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     }
     return out;
   }
-  function buildReason(p, slots, B) {
+  function buildReason(p, slots, B) { if(p.link)return p.tags.join("、")+" · 历史价 "+p.price+" 元";
     var parts = [], hs = highlights(p), s = p.specs || {};
     (slots.must || []).forEach(function (m) {
       if (typeof m === "string") { m = { code: m, cat: (slots.category || p.category) }; }
@@ -2485,6 +2554,14 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     function decide(query) {
       var t0 = Date.now(), q = String(query || "");
       var parsed = parseQuery(q, items);
+      if(parsed.categories.length===1&&memory.categories.length===1&&memory.categories[0]!==parsed.categories[0]) reset();
+      if(!parsed.categories.length&&memory.categories.length===1&&!parsed.products.length&&!detectUnsupported(parsed.normQuery)){
+        const catKey=memory.categories[0]
+        for(const r of MUST_RULES[catKey]){
+          const kw=hasKw(parsed.normQuery,r.kw)
+          if(kw&&!/不要|不需要|不用/.test(parsed.normQuery))parsed.must.push({code:r.code,label:r.label,kw,cat:catKey})
+        }
+      }
       var prevMust = memory.must.slice(), prevPrefer = memory.prefer.slice();
       mergeSlots(parsed);
       var cat = memory.categories[0] || null;
@@ -2544,7 +2621,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       if (hits.length === 0 && (UNKNOWN_MODEL_RE.test(parsed.normQuery) || UNKNOWN_MODEL_RE.test(squash(parsed.normQuery))) && /怎么样|推荐|值得|如何|好不好|买哪个/.test(parsed.normQuery)) {
         out.decision = "nohit";
         out.reasons = [{ code: "NOHIT_PRODUCT", label: "型号不在商品库", kw: "未收录型号" }];
-        out.reply = "这个型号不在我的商品库里，我不给没有依据的评价。目前收录的是降噪耳机、扫地机器人、智能门锁共 25 款在售型号，你可以换成库里的型号，或者告诉我品类 + 预算 + 条件，我按条件筛。";
+        out.reply = "这个型号不在我的商品库里，我不给没有依据的评价。目前收录的是降噪耳机、扫地机器人、智能门锁共 30 款在售型号，你可以换成库里的型号，或者告诉我品类 + 预算 + 条件，我按条件筛。";
         out.confidence = 0.88; out.latencyMs = Date.now() - t0; return out;
       }
       if (!cat) {
@@ -2560,7 +2637,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       }
 
       if (memory.budgetMax === null) {
-        if (memory.must.length === 0) {
+        if (memory.must.every(m=>["IN_EAR","OVER_EAR"].includes(m.code))) {
           var hint = { headphones: "500 内看入门、1000-2000 是主流、2000 以上是旗舰", robots: "2000 以内入门、3000-4500 主流、5000 以上旗舰", locks: "1300-1800 是主流带人脸、2000 以上是高端" }[cat] || "";
           out.decision = "clarify"; out.missing = ["budgetMax"];
           out.reasons = [{ code: "CLARIFY_MISSING_BUDGET", label: "缺预算" }];
@@ -2820,7 +2897,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     { id: "c37", query: "想换个扫地机，有什么推荐", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "品类已知、无硬约束、无预算" },
     { id: "c38", query: "家里想装个智能门锁", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "品类已知、无硬约束、无预算" },
     { id: "c39", query: "耳机哪个牌子好", expect: "clarify", expect_missing: ["budgetMax"], tags: ["口语", "缺预算"], note: "品类已知、无硬约束、无预算" },
-    { id: "c40", query: "想买个头戴耳机", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "头戴是品类词，不是硬约束" },
+    { id: "c40", query: "想买个头戴耳机", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "仅指定佩戴方式时继续询问预算" },
     { id: "c41", query: "扫地机买哪个好", expect: "clarify", expect_missing: ["budgetMax"], tags: ["缺预算"], note: "品类已知、无硬约束、无预算" },
     { id: "c42", query: "耳机和门锁哪个更值得买", expect: "clarify", expect_missing: ["budgetMax"], tags: ["跨品类", "难例"], note: "难例：跨品类比较不构成 compare，应反问 / 澄清" },
 
@@ -2860,6 +2937,146 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     { id: "c71", query: "除了苹果，推荐个 2000 以内的耳机", history: ["我想要苹果生态的耳机"], expect: "recommend", expect_top1: "hp-004", expect_exclude: ["Apple"], tags: ["多轮", "排除", "回归"], note: "回归：品牌排除必须撤销历史里的生态硬约束（修 bug 后补的用例）" },
 ];
 });
+
+</script>
+<script>
+
+if(location.protocol.startsWith('http'))document.getElementById('composer-tip').innerHTML='<a style="color:inherit" href="./index.html" download="zewu.html">下载离线版</a> · 历史参考价'
+function sourceLink(p){
+ const a=document.createElement('a');a.textContent='查看历史报价 ↗';a.href=p.link;a.target='_blank';a.rel='noopener noreferrer';a.style='color:#116857;margin:6px';return a
+}
+async function sharePicks(items){
+ const text='择物 · 我的硬件清单\n'+items.map(p=>p.brand+' '+p.name+' ｜ ¥'+p.price+'（'+p.updated+'）\n'+p.tags.join(' · ')).join('\n\n')+'\n历史报价，仅供参考，请核实库存和到手价。'
+ try{
+ if(navigator.share){await navigator.share({title:'择物 · 我的硬件清单',text});return}
+ await navigator.clipboard.writeText(text);alert('清单已复制，可直接粘贴分享。')
+ }catch(e){if(e.name!=='AbortError')prompt('可复制以下清单',text)}
+}
+const localKey='zewu.picks.v1'
+let picks={saved:[],record:false,history:[]}
+try{
+ const data=JSON.parse(localStorage.getItem(localKey))
+ if(data&&Array.isArray(data.saved)&&Array.isArray(data.history)){
+   picks.saved=data.saved.filter(x=>typeof x==='string')
+   picks.record=data.record===true
+   picks.history=picks.record?data.history.filter(x=>typeof x==='string').slice(0,20):[]
+ }
+}catch{}
+function persist(){
+ try{localStorage.setItem(localKey,JSON.stringify(picks))}
+ catch{if(!picks.warned){picks.warned=true;alert('本机存储不可用，修改仅在当前页面有效。')}}
+}
+function star(p){
+ const b=document.createElement('button')
+ b.className='star';b.dataset.save=p.id
+ function refresh(){
+  const active=picks.saved.includes(p.id)
+  for(const x of [...document.querySelectorAll('[data-save]'),b]){
+   if(x.dataset.save!==p.id)continue
+   x.textContent=active?'★ 已收藏':'☆ 收藏'
+   x.setAttribute('aria-pressed',String(active))
+   x.setAttribute('aria-label',x.textContent+' '+p.name)
+  }
+ }
+ b.onclick=()=>{picks.saved=picks.saved.includes(p.id)?picks.saved.filter(x=>x!==p.id):[p.id,...picks.saved];persist();refresh()}
+ refresh();return b
+}
+function myPicks(){
+ const panel=document.createElement('dialog')
+ panel.className='lib shelf';document.body.append(panel);panel.onclose=()=>panel.remove()
+ function draw(){
+ panel.innerHTML='<button class="closeLib" aria-label="关闭">×</button><h2>我的选购</h2><p>收藏和历史仅保存在当前浏览器，可随时移除。</p><h3>收藏清单</h3>'
+ panel.querySelector('button').onclick=()=>panel.close()
+ function add(parent,tag,text,click){
+  const el=document.createElement(tag);el.textContent=text;if(click)el.onclick=click;parent.append(el);return el
+ }
+ const products=picks.saved.map(id=>catalog.find(p=>p.id===id)).filter(Boolean)
+ if(!products.length)add(panel,'p','还没有收藏。在推荐结果或资料库中点 ☆ 收藏。')
+ for(const p of products){
+  const row=add(panel,'section','')
+  add(row,'b',p.brand+' '+p.name+' · ¥'+p.price)
+  add(row,'small',p.tags.join(' / ')+' · 历史参考价')
+  const other=products.find(x=>x!==p&&x.category===p.category)
+  add(row,'br','')
+  add(row,'button',other?'对比同类收藏':'查看参数',()=>{panel.close();library(cats.indexOf(p.category),other?[p,other]:[p])})
+  add(row,'button','取消收藏',()=>{picks.saved=picks.saved.filter(id=>id!==p.id);persist();document.querySelectorAll('[data-save]').forEach(x=>{if(x.dataset.save===p.id)x.replaceWith(star(p))});draw()})
+ }
+ const line=add(panel,'section','');line.className='line'
+ add(line,'b','最近提问')
+ add(line,'button',picks.record?'关闭并清空':'开启记录',()=>{picks.record=!picks.record;picks.history=[];persist();draw()})
+ add(panel,'p',picks.record?'保留最近 20 条。点击问题可填回输入框。':'默认关闭，开启后仅记录新的提问。')
+ for(const q of picks.history){
+  const row=add(panel,'div','');row.className='line'
+  add(row,'button',q,()=>{panel.close();const t=document.getElementById('input');t.value=q;t.dispatchEvent(new Event('input'));t.focus()}).className='repeat'
+  add(row,'button','删除',()=>{picks.history=picks.history.filter(x=>x!==q);persist();draw()})
+ }
+ }
+ draw();panel.showModal()
+}
+const guide=[
+['耳机续航怎么看','续航|充电盒','先看开降噪后的单次续航。充电盒补电需要中断佩戴，长途出行时要分开看。'],
+['多点连接是什么','多点|双设备','指耳机可同时连接两台设备。经常在电脑会议和手机来电间切换，可以优先筛选多点连接。'],
+['头戴和入耳怎么选','头戴|入耳','通勤收纳优先考虑入耳式。长时间办公可试戴头戴式，戴眼镜时尤其要检查侧压。'],
+['降噪档位是什么意思','降噪|anc','库内 1 至 3 档是同形态的相对评价，不能换算为分贝。地铁通勤可优先看高档位，开会还需看通话表现。'],
+['游戏耳机怎么看延迟','延迟|游戏','对照同一模式下的延迟数据。没有标注时会显示未知，不能按零延迟处理。'],
+['耳机重量怎么比','重量|克重','库内入耳式记录单只重量，头戴式记录整机重量。建议在同一种形态内比较。'],
+['扫地机吸力越大越好吗','吸力|pa值','吸力只是一个指标。毛发多时还要核对滚刷维护方式，地毯多时要看清洁模式和越障表现。'],
+['扫地机能进床底吗','床底|机身高度|沙发底','量入口和内部最低点，与机身高度比较并留出余量。还要检查床脚之间是否有足够的转向空间。'],
+['避障和越障有什么区别','越障|避障|门槛','避障看能否绕开物体，越障看能否跨过门槛。先量家中的最高门槛，再核对高度和边缘形状。'],
+['自动集尘和洗拖布有什么区别','集尘|洗拖布','集尘负责清空机身尘盒，洗拖布负责清洁拖布。两项能力分别记录，还需考虑尘袋和污水箱维护。'],
+['基站要留多少空间','基站|摆放','先量宽度、深度和上方开盖空间，再检查回充路径。库内机身高度不能替代基站尺寸。'],
+['扫地机噪音怎么比','噪音|噪声','同档位和相同测距的数据才适合对比。集尘时与日常清扫时的声音也要分开看。'],
+['门锁免改装是什么意思','免改装|门厚','免改装仅表示适配部分门型。下单前把门厚、开门方向及现有安装尺寸交给安装方确认。'],
+['老人使用门锁怎么选','老人|长辈','结合家人习惯比较人脸、指纹和密码等方式。建议到店让使用者亲自试用，留意提示是否清楚。'],
+['智能门锁生态怎么选','生态|联动','先列出现有手机和智能家居平台，再核对具体型号支持的功能及是否需要另购网关。'],
+['门锁电池能用多久','电池|门锁续航','库内按月记录参考续航。使用频率和联网设置都会影响实际周期，先核对电池类型和维护方式。'],
+['门锁支持哪些解锁方式','解锁方式|人脸','在产品库选择两款门锁，对照解锁方式一栏，确认家人常用的方式是否在列。'],
+['门锁安装费用怎么算','安装费|安装费用','先询问基础安装范围，再核对特殊门型、配件和上门费用。库内参考价不代表安装总价。']
+]
+const catalog=PRODUCTS.items, types=['降噪耳机','扫地机器人','智能门锁'],cats=['headphones','robots','locks']
+const flat=s=>s.toLowerCase().replace(/[\s-]/g,'')
+function lookup(q){
+ if(q.length>42||/预算|以内|推荐|治疗|助听|诊断|多少钱/.test(q))return ''
+ const key=flat(q).replace(/[？?。]/g,'')
+ if(!key)return ''
+ const model=catalog.find(p=>[p.name,p.brand+p.name,p.name.split('（')[0]].some(x=>flat(x)===key))
+ if(model)return model.brand+' '+model.name+' · 参考价 ¥'+model.price+'（'+model.updated+'） — '+spec(model)+'。注意：'+model.cons[0]
+ const i=types.findIndex((x,j)=>[ /耳机/,/扫地|扫拖/,/门锁|智能锁/ ][j].test(q))
+ const item=guide.find(([title,kw],j)=>(i<0||i===Math.floor(j/6))&&(title===key||(/什么|怎么|如何|吗|区别|哪种|越大|多久|多少|能否|解释/.test(key)&&kw.split('|').some(k=>key.includes(k)))))
+ return item?item[0]+'？ '+item[2]:''
+}
+function val(x){return x==null?'未收录':x===true?'支持':x===false?'不支持':String(x)}
+function spec(p){return Object.entries(p.specs).filter(([k,v])=>v!=null).map(([k,v])=>k+' '+val(v)).join(' · ')}
+function library(tab=0,initial=[]){
+ const box=document.createElement('dialog')
+ box.className='lib'
+ box.innerHTML='<button class="closeLib" aria-label="关闭">×</button><h2>选购资料库</h2><small>30 款产品 · 18 条选购知识 · 历史参考价</small><nav></nav><input aria-label="搜索资料" placeholder="搜索品牌、型号、场景或知识点"><div class="matches"></div>'
+ document.body.append(box)
+ const $=s=>box.querySelector(s),input=$('input'),out=$('.matches')
+ $('.closeLib').onclick=()=>box.close()
+ box.onclose=()=>box.remove()
+ let chosen=[]
+ function draw(){
+ const k=flat(input.value)
+ out.replaceChildren()
+ const list=catalog.filter(p=>p.category===cats[tab]&&flat([p.brand+p.name,p.tags,p.bestFor,Object.keys(p.specs)].join()).includes(k)).sort((a,b)=>a.price-b.price)
+ if(chosen.length){
+ const area=document.createElement('div');area.className='pair'
+ area.innerHTML='<b>'+(chosen.length===1?'再选一款进行对比':'参数对比')+'</b><table>'+['型号','参考价',...new Set(chosen.flatMap(p=>Object.keys(p.specs))),'注意事项'].map((s,i)=>'<tr><th>'+s+'</th>'+chosen.map(p=>'<td>'+(i===0?p.name:i===1?'¥'+p.price:s==='注意事项'?p.cons[0]:val(p.specs[s]))+'</td>').join('')+'</tr>').join('')+'</table>'
+ out.append(area)
+ }
+ const qs=guide.filter((g,i)=>Math.floor(i/6)===tab&&flat(g.join()).includes(k))
+ for(const [title,,answer] of qs){const row=document.createElement('details');row.innerHTML='<summary>'+title+'？</summary>'+answer;out.append(row)}
+ for(const p of list){
+ const row=document.createElement('article')
+ row.innerHTML='<button>'+(chosen.includes(p)?'移除':'＋ 对比')+'</button><b>'+p.brand+' '+p.name+' · ¥'+p.price+'</b><details><summary>'+p.tags.join(' / ')+'</summary>'+spec(p)+'<br>注意：'+p.cons[0]+'</details>'
+ row.querySelector('button').onclick=()=>{chosen=chosen.includes(p)?chosen.filter(x=>x!==p):chosen.slice(-1).concat(p);input.value='';draw();box.scrollTop=0}
+ row.append(star(p));if(p.link)row.append(sourceLink(p));out.append(row)}
+ if(!list.length&&!qs.length)out.append('本分类暂无匹配，试试其他关键词或分类。')
+ }
+ types.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{tab=i;chosen=[];input.value='';$('nav').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));draw()};$('nav').append(b)})
+ input.oninput=draw;$('nav').children[tab].click();chosen=initial;draw();box.showModal()
+}
 
 </script>
 <script>
@@ -3068,20 +3285,14 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
   /* ---------------- 首屏 ---------------- */
 
   function renderWelcome() {
-    var chips = CHIPS.map(function (c, i) {
-      return '<button class="chip" type="button" data-chip="' + i + '">' +
-        '<span class="chip-q">' + esc(c.q) + "</span>" +
-        '<span class="chip-tag t-' + c.kind + '">' + esc(c.tag) + "</span>" +
-        "</button>";
-    }).join("");
-    els.log.innerHTML = '<div class="welcome" id="welcome">' +
-      "<h3>说说你要买什么、预算多少，我按条件筛，每条理由都能查。</h3>" +
-      "<p>覆盖降噪耳机 / 扫地机器人 / 智能门锁三类；资料里没有的品类和参数，我会直接说没有。</p>" +
-      '<div class="chips">' + chips + "</div>" +
-      "</div>";
+    const icons=['M9 31V21a15 15 0 1 1 30 0v10M9 25h7v14h-4q-3 0-3-4zM39 25h-7v14h4q3 0 3-4z','M5 25a19 17 0 1 0 38 0a19 17 0 1 0-38 0M18 18a6 5 0 1 0 12 0a6 5 0 1 0-12 0M11 31q13 8 26 0','M14 9q0-5 5-5h9q5 0 5 5v30q0 5-5 5h-9q-5 0-5-5zM23 29h18M21 13h5M21 18h5']
+    const examples=['200 元以内的通勤耳机','1200 元以内的扫地机器人','800 元以内的智能门锁']
+    els.log.innerHTML=`<div id="welcome"><strong>●　择物精选　 /　 30 款硬件</strong><h1>想选哪款<span>硬件？</span></h1><p>按预算和场景挑选硬件。默认本地筛选，参考价以原报道为准。</p><div class="picks">${types.map((n,i)=>`<button data-example="${i}"><svg viewBox="0 0 48 48" width="48" height="48" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg><b>${n}　↗</b>${['通勤降噪 · 预算 ¥200','日常清扫 · 预算 ¥1,200','入门款 · 预算 ¥800'][i]}</button>`).join('')}</div><div class="learn">选购小课堂 <button onclick="library()">查看全部 18 条 →</button></div>${[1,8,12].map(i=>`<button class="question" data-faq="${i}">${guide[i][0]}？</button>`).join('')}</div>`
+    els.log.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>send(examples[b.dataset.example]))
+    els.log.querySelectorAll('[data-faq]').forEach(b=>b.onclick=()=>send(guide[b.dataset.faq][0]))
   }
 
-  function bindEvents() {
+  function bindEvents() { document.getElementById("fresh").onclick=clearSession;
     els.send.addEventListener("click", function () { send(); });
     els.input.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
@@ -3155,6 +3366,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
 
   /* ---------------- 对话 ---------------- */
 
+  let recent=[];
   function send(text) {
     if (!state.engine) {
       appendSys("策略引擎未就绪，无法回答。请确认 app/engine.js / app/products.js 已加载。");
@@ -3168,15 +3380,31 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       autosize();
       updateCount();
     }
+    q=q.trim()
+    if(picks.record&&!state.demoRunning){picks.history=[q,...picks.history.filter(x=>x!==q)].slice(0,20);persist()}
     appendUser(q);
-    var skel = appendSkeleton();
+    let request=q
+    const old=currentSlots()||{}
+    const adjustment=q.match(/^(?:把)?(?:预算)?(?:再)?(加|增加|提高|上调|减|减少|降低|下调|降)\s*(\d{1,5})\s*(?:块钱|块|元)?[吧。]?$/)
+    if(adjustment){
+      if(!old.budgetMax||old.budgetMax>=99999){appendSys('先给一个预算上限，例如 1500 元。');return}
+      const n=old.budgetMax+(/加|提高|上调/.test(adjustment[1])?1:-1)*Number(adjustment[2])
+      if(n<=0||n>=99999){appendSys('调整后预算超出范围，请直接输入新的预算上限。');return}
+      request='预算'+n+'元'
+    }
+    if(/^(再)?(便宜|实惠)(一?点|些)(的|吧)?[？?。]?$/.test(q)){
+      if(!recent.length){appendSys('先选一类产品并给出预算，我再帮你找更便宜的型号。');return}
+      request='预算'+(recent[0].price-1)+'元'
+    }
+
+    const note=lookup(q);if(note){appendSys(note);els.log.lastElementChild.classList.add("guideAnswer");return;}
     scrollBottom();
     var t0 = nowMs();
 
-    root.setTimeout(function () {
+    {
       var d = null, err = null;
-      try { d = state.engine.answer(q); } catch (e) { err = e; }
-      if (skel && skel.parentNode) { skel.parentNode.removeChild(skel); }
+      try { d = state.engine.answer(request); } catch (e) { err = e; }
+      
       if (err) {
         appendSys("这一轮引擎出错了：" + ((err && err.message) || err) + "（页面未中断，可以继续问）");
         scrollBottom();
@@ -3189,8 +3417,22 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       }
       appendDecision(d, Math.round(nowMs() - t0));
       applySlotsFromDecision(d);
+      recent=d.decision==='recommend'?d.products.map(x=>catalog.find(p=>p.id===x.id)).filter(Boolean):[]
+      if(recent.length){
+        const row=document.createElement('div');row.className='actionRow'
+        row.append(star(recent[0]))
+        if(recent[0].link)row.append(sourceLink(recent[0]))
+        const selected=recent.slice()
+        action('分享清单',()=>sharePicks(selected))
+
+        function action(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;row.append(b)}
+        const list=recent.slice(0,2)
+        action(list.length===2?'对比前两款':'查看详细参数',()=>library(cats.indexOf(list[0].category),list))
+        action('再便宜点',()=>send(types[cats.indexOf(list[0].category)]+' '+(list[0].price-1)+'元以内'))
+        els.log.append(row)
+      }
       scrollBottom();
-    }, 220);
+    }
   }
 
   function hideWelcome() {
@@ -3226,7 +3468,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     scrollBottom();
   }
 
-  function clearSession() {
+  function clearSession() { recent=[];
     if (state.engine && typeof state.engine.reset === "function") { state.engine.reset(); }
     state.slots = {};
     renderSlots();
@@ -3323,6 +3565,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       if (val === null || val === undefined || val === "") { return; }
       out.push({ label: label, value: String(val) + (unit || "") });
     }
+    if(item.link) return Object.entries(s).filter(([k,v])=>v!=null).map(([label,v])=>({label,value:val(v)}));
     var cat = item.category;
     if (cat === "headphones") {
       push("降噪", s["降噪"] != null ? s["降噪"] + "/3" : null);
@@ -3367,7 +3610,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
       '<span>综合分 ' + fixed(p.score) + "</span></span>";
     html += "</span>";
     html += '<span class="pcard-price"><b>' + esc(priceText(item.price != null ? item.price : p.price)) + "</b>" +
-      (Array.isArray(item.priceRange) ? "<small>区间 " + item.priceRange[0] + " – " + item.priceRange[1] + " 元</small>" : "<small>参考到手价</small>") +
+      (Array.isArray(item.priceRange) ? "<small>区间 " + item.priceRange[0] + " – " + item.priceRange[1] + " 元</small>" : "<small>历史报价</small>") +
       "</span>";
     html += "</div>";
     if (keys.length) {
@@ -3674,7 +3917,7 @@ input[type="range"]::-webkit-slider-runnable-track { background: #e6eaf2; }
     els.slotNote.textContent = note;
   }
 
-  function resetSlots(silent) {
+  function resetSlots(silent) { recent=[];
     if (state.engine && typeof state.engine.reset === "function") {
       try { state.engine.reset(); } catch (e) { /* ignore */ }
     }
