@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>择物 | 硬件选品助手</title><meta name="description" content="选耳机、扫地机器人和智能门锁，按预算看参数、比价格、存清单。"><meta property="og:title" content="择物 · 硬件选品助手"><meta property="og:description" content="从 139 元起，按预算筛选 30 款硬件。">
+<title>择物 Agent | 智能硬件选购</title><meta name="description" content="选耳机、扫地机器人和智能门锁，按预算看参数、比价格、存清单。"><meta property="og:title" content="择物 · 硬件选品助手"><meta property="og:description" content="从 139 元起，按预算筛选 30 款硬件。">
 <link rel="icon" href="data:,">
 <style>/* 微构打样 · AI 售前技术客服 —— 界面样式
    零依赖、纯手写 CSS；白底灰阶 + 一个主色；1440 宽最佳，1024 可用。 */
@@ -1058,15 +1058,68 @@ body{background:radial-gradient(ellipse at 75% 0,#e7f6ef,transparent 62%),#f7f9f
 .lib article b{overflow-wrap:anywhere}
 button.star[aria-pressed=true]{color:#885107;background:#fff4da;border-color:#efd49e}
 @media(max-width:420px){.head-in{padding:0 10px;gap:4px}.head-actions button{padding:5px}.shelf{font-size:14px}}
+/* Zewu Agent */
+:root{--brand:#3454db;--brand-soft:#edf2ff;--text:#13203d}
+body{background:radial-gradient(ellipse at 27% 15%,#def4ff99,transparent 48%),radial-gradient(ellipse at 82% 30%,#e7e4ff99,transparent 50%),#f8faff}
+.site-head{background:#ffffffad;backdrop-filter:blur(18px);border-color:#e5eaf5}
+.head-in{max-width:1240px}.logo{display:flex;align-items:center;gap:9px}.logo i{font:bold italic 23px/33px Arial;text-align:center;width:33px;background:linear-gradient(130deg,#30baff,#4147ef 69%);color:white;border-radius:11px}
+.ghost-btn{border:none;background:transparent;font-size:14px;height:36px}
+#fresh{background:white;border:1px solid #dce3f1;border-radius:20px;color:var(--brand)}
+.stage{max-width:900px}.stream:has(#welcome){padding:0 6px}
+#welcome{padding:32px 0;text-align:center;width:100%}
+#welcome h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.5px;margin:4px 0 10px}
+#welcome p{color:#66738c;font-size:15px}
+.orb{width:108px;display:block;margin:auto;filter:drop-shadow(0 9px 14px #454aff30)}
+.composer-wrap{background:none}
+#welcome .composer-wrap{padding:0 0 26px}
+.composer-box{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;padding:14px 16px;background:white;border:1px solid #cedafa;border-radius:24px;box-shadow:0 12px 40px #2946bf10,0 3px 6px #2542b907}
+.composer-box:focus-within{box-shadow:0 0 0 3px #495aff16;border-color:#8ba2ff}
+#input{grid-column:1/-1;width:100%;padding:6px 5px;font-size:16px;min-width:0;color:#142144}
+#welcome #input{min-height:62px}
+.send-btn{border-radius:50%;width:42px;height:42px;padding:0;font:25px Arial;background:linear-gradient(145deg,#527fff,#4335d8)}
+.w-tools{display:flex;align-items:center;gap:14px;font-size:12px;color:#68768a}
+.w-tools button,.quick button{border:0;background:#eef2ff;border-radius:18px;padding:8px 14px;color:#314db9;font-weight:600;cursor:pointer}
+.w-tools span:before{content:"";display:inline-block;background:#16bb91;width:7px;height:7px;border-radius:50%;margin-right:6px}
+#welcome .composer-foot{display:none}
+.deck-title{display:flex;align-items:center;justify-content:space-between;font-weight:600;margin:8px 0 13px;font-size:15px}
+.deck-title button,.quick button{font-weight:400;background:none;color:#62718e;font-size:13px;border:0;cursor:pointer}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.deck button{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(115deg,#fff,#e0ebff);border:1px solid #fff;border-radius:19px;padding:18px 10px 18px 19px;text-align:left;box-shadow:0 4px 16px #37437e0c;cursor:pointer;transition:.2s}
+.deck button:nth-child(2){background:linear-gradient(115deg,#fff,#d9f6ed)}
+.deck button:nth-child(3){background:linear-gradient(115deg,#fff,#ede4ff)}
+.deck button:hover{transform:translateY(-3px);box-shadow:0 8px 22px #37437e18}
+.deck b{display:block;font-size:18px;margin-bottom:6px;color:#192642}
+.deck small{font-size:13px;color:#556786}
+.deck svg{width:36%;max-width:95px;filter:drop-shadow(0 6px 4px #314a8822)}
+.quick{display:flex;justify-content:center;margin-top:20px;gap:10px;flex-wrap:wrap}
+.quick button:hover,.deck-title button:hover{color:var(--brand)}
+#welcome .disclaim{font-size:12px;color:#738099;margin:24px 0 0}
+#planner{width:min(430px,92vw);padding:26px;border:0;border-radius:24px;color:#162749;box-shadow:0 32px 100px #12245533}
+#planner::backdrop{background:#101d3955;backdrop-filter:blur(5px)}
+#planner form{display:grid;gap:16px}#planner h2{margin:0;font-size:21px}
+#planner label{display:grid;gap:6px;font-weight:600;font-size:14px}
+#planner :is(input,select,button){padding:12px;border:1px solid #dce3f1;border-radius:12px;font:inherit;color:inherit;background:white;width:100%}
+#planner button[type=submit]{background:var(--brand);color:white}
+#planner output{color:#586885;font-size:13px}
+@media(max-width:720px){
+.head-in{padding:0 12px;gap:4px}.tagline{display:none}.head-actions{gap:2px}.ghost-btn{font-size:12px;padding:4px 6px}.stage{padding:0 10px}
+.logo{gap:4px;font-size:16px}.logo i{font-size:17px;width:25px;line-height:26px;border-radius:8px}
+#welcome{padding:17px 0}.orb{width:76px}#welcome p{font-size:13px;margin:6px 0 18px}
+#welcome .composer-wrap{padding-bottom:10px}.composer-box{padding:10px 12px;border-radius:19px}
+.deck{gap:8px}.deck button{flex-direction:column-reverse;align-items:center;text-align:center;padding:9px 2px 12px;border-radius:14px}
+.deck b{font-size:14px;margin:3px 0}.deck small{font-size:11px}.deck svg{width:60px}.quick{gap:2px 9px;margin-top:12px}.quick button{padding:5px;font-size:12px}
+#welcome .disclaim{margin-top:12px}.deck-title{margin-bottom:8px}.w-tools{gap:9px}
+}
+@media(max-width:365px){.logo i,.w-tools span{display:none}.head-actions .ghost-btn{padding:3px}.deck small{font-size:10px}}
 </style>
 </head>
 <body>
 
 <header class="site-head">
   <div class="head-in">
-    <span class="logo">择<em>物</em></span>
-    <span class="tagline">ZEWU   /   硬件选品助手</span>
-    <span class="head-actions"><button id="fresh" class="ghost-btn">新对话</button><button class="ghost-btn" onclick="library()">资料库</button>
+    <span class="logo"><i>Z</i>择物</span>
+    <span class="tagline">ZEWU AGENT</span>
+    <span class="head-actions"><button id="fresh" class="ghost-btn">＋ 新对话</button><button class="ghost-btn" onclick="library()">资料库</button>
       <button class="ghost-btn" onclick="myPicks()">我的选购</button><button class="ghost-btn" id="btn-demo" type="button" title="自动跑四条示例并评测">演示</button>
       <button class="ghost-btn" id="btn-advanced" type="button" aria-expanded="false">高级</button>
     </span>
@@ -1077,8 +1130,8 @@ button.star[aria-pressed=true]{color:#885107;background:#fff4da;border-color:#ef
   <div class="stream" id="chat-log" role="log" aria-live="polite"></div>
   <div class="composer-wrap">
     <div class="composer-box">
-      <textarea aria-label="选购需求" id="input" rows="1" placeholder="输入需求，例如 1.5k 以内的通勤耳机"></textarea>
-      <button class="send-btn" id="btn-send" type="button">发送</button>
+      <textarea aria-label="选购需求" id="input" rows="1" placeholder="例如，500 元以内的通勤降噪耳机"></textarea>
+      <div class="w-tools"><button id="guide-me">✧ 分步选购</button><span>本地模式</span></div><button aria-label="发送" class="send-btn" id="btn-send" type="button">↑</button>
     </div>
     <div class="composer-foot">
       <span id="composer-tip">历史参考价 · 下单前请核价</span>
@@ -1086,6 +1139,14 @@ button.star[aria-pressed=true]{color:#885107;background:#fff4da;border-color:#ef
     </div>
   </div>
 </main>
+<dialog id="planner" aria-labelledby="plan-title"><form>
+<h2 id="plan-title">定制选购方案</h2>
+<label>01　选择品类<select name="kind"><option>耳机</option><option>扫地机器人</option><option>智能门锁</option></select></label>
+<label>02　预算上限（元）<input type="number" inputmode="numeric" name="cap" min="1" max="99998" required></label>
+<label>03　优先考虑<select name="scene"></select></label>
+<output aria-live="polite"></output>
+<button type="submit">按新条件筛选</button><button type="button" onclick="this.closest('dialog').close()">取消</button>
+</form></dialog>
 
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="高级面板">
   <div class="drawer-head">
@@ -3284,12 +3345,57 @@ function library(tab=0,initial=[]){
 
   /* ---------------- 首屏 ---------------- */
 
+  const composer=document.querySelector('.composer-wrap')
+  const planner=document.querySelector('#planner')
+  const form=planner.querySelector('form')
+  const fields=form.elements
+  const scenarios=[['性价比','通勤','运动','办公'],['性价比','宠物','地毯','大户型'],['性价比','老人','租房','米家']]
+  function planQuery(){
+    return fields.cap.value+'元以内的'+fields.scene.value+['耳机','扫地机器人','智能门锁'][fields.kind.selectedIndex]
+  }
+  function preview(){
+    const out=planner.querySelector('output')
+    if(!fields.cap.validity.valid){out.textContent='请填写 1 至 99998 元的整数预算';return}
+    const d=Engine.createEngine({products:catalog}).answer(planQuery())
+    const n=d.trace?.candidates?.length||d.products?.length
+    out.textContent=d.decision==='recommend'?'符合条件的候选有 '+n+' 款，首选参考价 ¥'+d.products[0].price:'暂无直接匹配，可调整预算或查看建议'
+  }
+  function refreshScene(){
+    fields.scene.replaceChildren(...scenarios[fields.kind.selectedIndex].map(v=>new Option(v,v)))
+    preview()
+  }
+  function plan(i){
+    fields.kind.selectedIndex=i
+    fields.cap.value=[500,2000,1200][i]
+    refreshScene()
+    planner.showModal()
+  }
+  fields.kind.onchange=refreshScene
+  fields.scene.onchange=fields.cap.oninput=preview
+  form.onsubmit=e=>{
+    e.preventDefault()
+    planner.close()
+    resetSlots(true)
+    send(planQuery())
+  }
+  document.querySelector('#guide-me').onclick=()=>plan(Math.max(0,cats.indexOf(currentSlots()?.category)))
   function renderWelcome() {
-    const icons=['M9 31V21a15 15 0 1 1 30 0v10M9 25h7v14h-4q-3 0-3-4zM39 25h-7v14h4q3 0 3-4z','M5 25a19 17 0 1 0 38 0a19 17 0 1 0-38 0M18 18a6 5 0 1 0 12 0a6 5 0 1 0-12 0M11 31q13 8 26 0','M14 9q0-5 5-5h9q5 0 5 5v30q0 5-5 5h-9q-5 0-5-5zM23 29h18M21 13h5M21 18h5']
-    const examples=['200 元以内的通勤耳机','1200 元以内的扫地机器人','800 元以内的智能门锁']
-    els.log.innerHTML=`<div id="welcome"><strong>●　择物精选　 /　 30 款硬件</strong><h1>想选哪款<span>硬件？</span></h1><p>按预算和场景挑选硬件。默认本地筛选，参考价以原报道为准。</p><div class="picks">${types.map((n,i)=>`<button data-example="${i}"><svg viewBox="0 0 48 48" width="48" height="48" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[i]}"/></svg><b>${n}　↗</b>${['通勤降噪 · 预算 ¥200','日常清扫 · 预算 ¥1,200','入门款 · 预算 ¥800'][i]}</button>`).join('')}</div><div class="learn">选购小课堂 <button onclick="library()">查看全部 18 条 →</button></div>${[1,8,12].map(i=>`<button class="question" data-faq="${i}">${guide[i][0]}？</button>`).join('')}</div>`
-    els.log.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>send(examples[b.dataset.example]))
-    els.log.querySelectorAll('[data-faq]').forEach(b=>b.onclick=()=>send(guide[b.dataset.faq][0]))
+    const drawings=[
+      '<path d="M15 54V39a25 25 0 0 1 50 0v15" fill="none" stroke="#26385f" stroke-width="9"/><path d="M16 44V35a24 24 0 0 1 48 0v9" fill="none" stroke="#8198ce" stroke-width="3"/><rect x="8" y="39" width="21" height="31" rx="9" transform="rotate(-12 18 54)"/><rect x="51" y="39" width="21" height="31" rx="9" transform="rotate(12 62 54)"/>',
+      '<rect x="6" y="34" width="68" height="29" rx="15"/><ellipse cx="40" cy="36" rx="34" ry="21" fill="#f9fcff" stroke="#bbced6"/><ellipse cx="40" cy="32" rx="12" ry="8" fill="#456072"/><ellipse cx="40" cy="29" rx="12" ry="7" fill="#cedee9"/><path d="M35 47h10" stroke="#18bba6" stroke-width="3" stroke-linecap="round"/>',
+      '<rect x="23" y="5" width="29" height="70" rx="9"/><rect x="29" y="9" width="19" height="31" rx="5" fill="#182339"/><circle cx="38" cy="17" r="4" fill="#8caaff"/><path d="M33 27h11m-11 5h11" stroke="#9dafff" stroke-width="2" stroke-dasharray="2 2"/><rect x="33" y="46" width="41" height="10" rx="5" fill="#435271"/>'
+    ]
+    els.log.innerHTML=`<section id="welcome">
+    <svg class="orb" viewBox="0 0 120 100" aria-hidden="true"><defs><radialGradient id="shell" cx=".35" cy=".2" r=".8"><stop stop-color="white"/><stop offset=".57" stop-color="#bedfff"/><stop offset=".85" stop-color="#718cff"/><stop offset="1" stop-color="#354ada"/></radialGradient></defs>
+    <g transform="rotate(-8 60 52)"><ellipse cx="60" cy="53" rx="43" ry="39" fill="url(#shell)"/><rect x="29" y="33" width="65" height="40" rx="20" fill="#162460" stroke="white" stroke-width="2"/><path d="M50 49v9m22-9v9" stroke="#75faff" stroke-width="7" stroke-linecap="round"/></g><path fill="#6473ff" d="M103 3q1 12 12 13-11 1-12 13-2-12-13-13 11-1 13-13M13 59q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/></svg>
+    <h1>今天想选点<span>什么？</span></h1><p>告诉我预算和使用场景，帮你筛选型号、比较差异。</p>
+    <div class="deck-title">按品类选购<button onclick="library()">查看全部 ${catalog.length} 款 ↗</button></div>
+    <div class="deck">${types.map((v,i)=>`<button data-plan="${i}"><span><b>${v}</b><small>¥${Math.min(...catalog.filter(x=>x.category===cats[i]).map(x=>x.price))} 起　↗</small></span><svg viewBox="0 0 80 80" aria-hidden="true" fill="url(#metal${i})"><defs><linearGradient id="metal${i}"><stop stop-color="#152544"/><stop offset=".35" stop-color="#61769d"/><stop offset="1" stop-color="#17233d"/></linearGradient></defs>${drawings[i]}</svg></button>`).join('')}</div>
+    <div class="quick">${['200 元以内的通勤耳机','家有宠物，3000 元扫地机器人','1500 元给父母买智能门锁'].map(q=>`<button data-ask="${q}">↗ ${q}</button>`).join('')}</div>
+    <p class="disclaim">本地选购引擎 · 价格来自历史资料，购买前请核实到手价</p></section>`
+    els.log.querySelector('.deck-title').before(composer)
+    els.log.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>plan(+b.dataset.plan))
+    els.log.scrollTop=0
   }
 
   function bindEvents() { document.getElementById("fresh").onclick=clearSession;
@@ -3383,6 +3489,16 @@ function library(tab=0,initial=[]){
     q=q.trim()
     if(picks.record&&!state.demoRunning){picks.history=[q,...picks.history.filter(x=>x!==q)].slice(0,20);persist()}
     appendUser(q);
+    if(recent.length && /^(对比|比较)(一下)?(前两款|前两个|这两款)?[。？?]?$/.test(q)){
+      library(cats.indexOf(recent[0].category),recent.slice(0,2));scrollBottom();return
+    }
+    if(recent.length && /^(收藏|保存)(第[一二三123]款|首选)?$/.test(q)){
+      const idx=q.includes("二")||q.includes("2")?1:q.includes("三")||q.includes("3")?2:0
+      const item=recent[idx]
+      if(!item){appendSys('当前推荐没有这一款。');return}
+      if(!picks.saved.includes(item.id))star(item).click()
+      appendSys('已收藏 '+item.name+'，可在「我的选购」查看。');scrollBottom();return
+    }
     let request=q
     const old=currentSlots()||{}
     const adjustment=q.match(/^(?:把)?(?:预算)?(?:再)?(加|增加|提高|上调|减|减少|降低|下调|降)\s*(\d{1,5})\s*(?:块钱|块|元)?[吧。]?$/)
@@ -3437,7 +3553,7 @@ function library(tab=0,initial=[]){
 
   function hideWelcome() {
     var w = document.getElementById("welcome");
-    if (w && w.parentNode) { w.parentNode.removeChild(w); }
+    if (w && w.parentNode) { els.log.after(composer); w.parentNode.removeChild(w); }
   }
 
   function appendUser(text) {
