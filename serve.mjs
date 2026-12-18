@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // 择物 · AI 硬件选品助手 —— 零依赖本地静态服务
 // 用法：
-//   node serve.mjs              # 默认 http://127.0.0.1:4317/app/index.html
+//   node serve.mjs              # 默认 http://127.0.0.1:4317/index.html
 //   node serve.mjs --port 5000
 //   PORT=5000 node serve.mjs
 // 只用 node 内置模块；不联网、不装依赖。双击 app/index.html 也能用（file://）。
 
+import { api } from "./api.mjs";
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
@@ -13,7 +14,7 @@ import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const HOME = "/app/index.html";
+const HOME = "/index.html";
 const HOST = process.env.HOST || "127.0.0.1";
 
 function readPort() {
@@ -65,7 +66,7 @@ function page(title, detail) {
 function send404(res, pathname) {
   const body = page("404 · 找不到这个文件",
     "<p>请求路径：<code>" + String(pathname).replace(/[<>&"]/g, "") + "</code></p>" +
-    "<p>演示页面在 <code>/app/index.html</code>；也可以直接双击 <code>app/index.html</code> 用 file:// 打开。</p>");
+    "<p>演示页面在 <code>/index.html</code>；也可以直接双击 <code>app/index.html</code> 用 file:// 打开。</p>");
   res.writeHead(404, { "content-type": "text/html; charset=utf-8", "content-length": Buffer.byteLength(body), "cache-control": "no-store" });
   res.end(body);
 }
@@ -86,6 +87,7 @@ function resolvePath(pathname) {
 }
 
 const server = createServer(async (req, res) => {
+  if(req.url.startsWith("/api/v1/")) return api(req,res,new URL(req.url,"http://localhost"));
   const method = (req.method || "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     log(req, 405);
@@ -98,7 +100,7 @@ const server = createServer(async (req, res) => {
   try { pathname = new URL(req.url || "/", "http://" + HOST).pathname; }
   catch { log(req, 400); send404(res, req.url || "/"); return; }
 
-  if (pathname === "/" || pathname === "/index.html") {
+  if (pathname === "/") {
     log(req, 302, "→ " + HOME);
     res.writeHead(302, { location: HOME, "cache-control": "no-store" });
     res.end();
@@ -134,9 +136,11 @@ const server = createServer(async (req, res) => {
   const headers = {
     "content-type": mimeOf(file),
     "content-length": info.size,
-    "cache-control": "no-store",
+    "cache-control": "no-cache",
     "last-modified": info.mtime.toUTCString()
   };
+  headers.etag = 'W/"' + info.size + "-" + info.mtimeMs + '"';
+  if(req.headers["if-none-match"]===headers.etag){res.writeHead(304,{etag:headers.etag});res.end();return;}
   if (method === "HEAD") {
     log(req, 200);
     res.writeHead(200, headers);

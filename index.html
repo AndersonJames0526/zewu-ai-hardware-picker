@@ -1112,7 +1112,16 @@ body{background:radial-gradient(ellipse at 27% 15%,#def4ff99,transparent 48%),ra
 }
 @media(max-width:365px){.logo i,.w-tools span{display:none}.head-actions .ghost-btn{padding:3px}.deck small{font-size:10px}}
 </style>
-</head>
+<style>
+dialog .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:13px}
+dialog .filters input,dialog .filters select,dialog .filters button{box-sizing:border-box;width:auto!important;min-width:0;margin:0!important;border:1px solid #81999366;border-radius:12px;padding:8px;height:42px;font:inherit;color:inherit;background:transparent}
+dialog .filters input{flex:1;width:90px!important}
+dialog .filters select option{color:#172d29;background:white}
+dialog .filters button:hover{background:#20ac911c}
+dialog .filters span{font-weight:600;font-variant-numeric:tabular-nums}
+dialog .pair{overflow-x:auto}
+dialog :focus-visible{outline:2px solid #149d87;outline-offset:2px}
+</style></head>
 <body>
 
 <header class="site-head">
@@ -3108,19 +3117,21 @@ function lookup(q){
 }
 function val(x){return x==null?'未收录':x===true?'支持':x===false?'不支持':String(x)}
 function spec(p){return Object.entries(p.specs).filter(([k,v])=>v!=null).map(([k,v])=>k+' '+val(v)).join(' · ')}
+const keywords=new Map(catalog.map(p=>[p,flat([p.brand+p.name,p.tags,p.bestFor,Object.keys(p.specs)].join())]))
 function library(tab=0,initial=[]){
  const box=document.createElement('dialog')
  box.className='lib'
- box.innerHTML='<button class="closeLib" aria-label="关闭">×</button><h2>选购资料库</h2><small>30 款产品 · 18 条选购知识 · 历史参考价</small><nav></nav><input aria-label="搜索资料" placeholder="搜索品牌、型号、场景或知识点"><div class="matches"></div>'
+ box.innerHTML='<button class="closeLib" aria-label="关闭">×</button><h2>选购资料库</h2><small>30 款产品 · 18 条选购知识 · 历史参考价</small><nav></nav><input aria-label="搜索资料" placeholder="搜索品牌、型号、场景或知识点"><div class="filters"><input type="number" min="0" inputmode="numeric" aria-label="预算上限" placeholder="最高 ¥"><select aria-label="价格排序"><option value="1">低价优先</option><option value="-1">高价优先</option></select><button>重置</button><span role="status"></span></div><div class="matches"></div>'
  document.body.append(box)
  const $=s=>box.querySelector(s),input=$('input'),out=$('.matches')
  $('.closeLib').onclick=()=>box.close()
  box.onclose=()=>box.remove()
  let chosen=[]
  function draw(){
- const k=flat(input.value)
+ const k=flat(input.value),limit=$('.filters input').value
  out.replaceChildren()
- const list=catalog.filter(p=>p.category===cats[tab]&&flat([p.brand+p.name,p.tags,p.bestFor,Object.keys(p.specs)].join()).includes(k)).sort((a,b)=>a.price-b.price)
+ const list=catalog.filter(p=>p.category===cats[tab]&&(limit===''||p.price<=Number(limit))&&keywords.get(p).includes(k)).sort((a,b)=>(a.price-b.price)*$('.filters select').value)
+ $('.filters span').textContent=list.length+' 款产品'
  if(chosen.length){
  const area=document.createElement('div');area.className='pair'
  area.innerHTML='<b>'+(chosen.length===1?'再选一款进行对比':'参数对比')+'</b><table>'+['型号','参考价',...new Set(chosen.flatMap(p=>Object.keys(p.specs))),'注意事项'].map((s,i)=>'<tr><th>'+s+'</th>'+chosen.map(p=>'<td>'+(i===0?p.name:i===1?'¥'+p.price:s==='注意事项'?p.cons[0]:val(p.specs[s]))+'</td>').join('')+'</tr>').join('')+'</table>'
@@ -3136,7 +3147,12 @@ function library(tab=0,initial=[]){
  if(!list.length&&!qs.length)out.append('本分类暂无匹配，试试其他关键词或分类。')
  }
  types.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{tab=i;chosen=[];input.value='';$('nav').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));draw()};$('nav').append(b)})
- input.oninput=draw;$('nav').children[tab].click();chosen=initial;draw();box.showModal()
+ let frame
+ function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+ $('.filters input').oninput=schedule
+ $('.filters select').onchange=draw
+ $('.filters button').onclick=()=>{input.value=$('.filters input').value='';$('.filters select').value='1';draw();input.focus()}
+ input.oninput=schedule;$('nav').children[tab].click();chosen=initial;draw();box.showModal()
 }
 
 </script>
